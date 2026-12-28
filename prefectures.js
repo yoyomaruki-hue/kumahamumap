@@ -60,6 +60,15 @@ PREFECTURE_LIST.forEach(function(pref) {
     PREFECTURE_BY_NAME[shortName] = pref;
 });
 
+const PAINTED_STORAGE_KEY = 'paintedPrefectures';
+const OWNERS_STORAGE_KEY = 'prefectureOwners';
+
+// 併合時に勝者に未着色だった場合のデフォルト勢力カラー群
+const FACTION_PALETTE = [
+    '#ff6b6b', '#4dabf7', '#51cf66', '#fcc419', '#cc5de8', '#22b8cf',
+    '#ff922b', '#20c997', '#845ef7', '#f06595', '#94d82d', '#339af0'
+];
+
 function getPrefectureByCode(code) {
     if (!code) return null;
     const padded = String(code).padStart(2, '0');
@@ -78,9 +87,182 @@ function formatPopulation(num) {
 
 function formatPopulationShort(num) {
     const n = Math.max(0, Math.round(num));
+    if (n >= 100000000) {
+        const oku = (n / 100000000).toFixed(2);
+        return oku + '億人';
+    }
     if (n >= 10000) {
         const man = Math.round(n / 10000);
         return man.toLocaleString('ja-JP') + '万人';
     }
     return n.toLocaleString('ja-JP') + '人';
+}
+
+// --- 領土支配・併合データ管理 ---
+
+function loadOwners() {
+    const owners = {};
+    PREFECTURE_LIST.forEach(function(pref) {
+        owners[pref.code] = pref.code;
+    });
+    try {
+        const saved = localStorage.getItem(OWNERS_STORAGE_KEY);
+        if (saved) {
+            const parsed = JSON.parse(saved);
+            Object.keys(parsed).forEach(function(code) {
+                if (PREFECTURE_BY_CODE[code] && PREFECTURE_BY_CODE[parsed[code]]) {
+                    owners[code] = parsed[code];
+                }
+            });
+        }
+    } catch (e) {
+        // 破損時は初期状態を使用
+    }
+    return owners;
+}
+
+function saveOwners(owners) {
+    localStorage.setItem(OWNERS_STORAGE_KEY, JSON.stringify(owners));
+}
+
+function loadPaintedColors() {
+    try {
+        const saved = localStorage.getItem(PAINTED_STORAGE_KEY);
+        return saved ? JSON.parse(saved) : {};
+    } catch (e) {
+        return {};
+    }
+}
+
+function savePaintedColors(painted) {
+    localStorage.setItem(PAINTED_STORAGE_KEY, JSON.stringify(painted));
+}
+
+// 指定した県を支配している勢力の代表コードを取得（ループ防止付き）
+function getOwnerCode(code, ownersMap) {
+    const owners = ownersMap || loadOwners();
+    let current = String(code).padStart(2, '0');
+    const visited = {};
+    while (owners[current] && owners[current] !== current && !visited[current]) {
+        visited[current] = true;
+        current = owners[current];
+    }
+    return current;
+}
+
+// 指定した勢力（代表コード）が支配している全県コードの配列を取得
+function getOwnedCodes(ownerCode, ownersMap) {
+    const owners = ownersMap || loadOwners();
+    const root = getOwnerCode(ownerCode, owners);
+    const result = [];
+    PREFECTURE_LIST.forEach(function(pref) {
+        if (getOwnerCode(pref.code, owners) === root) {
+            result.push(pref.code);
+        }
+    });
+    return result;
+}
+
+// 指定した勢力（代表コード）の現在の総人口（併合済みを含む）を取得
+function getFactionPopulation(ownerCode, ownersMap) {
+    const codes = getOwnedCodes(ownerCode, ownersMap);
+    let total = 0;
+    codes.forEach(function(c) {
+        const p = PREFECTURE_BY_CODE[c];
+        if (p) total += p.population;
+    });
+    return total;
+}
+
+// 勢力情報をまとめて取得
+function getFactionInfo(anyCode, ownersMap) {
+    const owners = ownersMap || loadOwners();
+    const ownerCode = getOwnerCode(anyCode, owners);
+    const leader = PREFECTURE_BY_CODE[ownerCode];
+    const ownedCodes = getOwnedCodes(ownerCode, owners);
+    const population = getFactionPopulation(ownerCode, owners);
+    return {
+        ownerCode: ownerCode,
+        leader: leader,
+        name: leader ? leader.name : '不明',
+        ownedCodes: ownedCodes,
+        territoryCount: ownedCodes.length,
+        population: population
+    };
+}
+
+// 現在残っている独立勢力（代表コード）の一覧を取得
+function getActiveFactionCodes(ownersMap) {
+    const owners = ownersMap || loadOwners();
+    const set = {};
+    PREFECTURE_LIST.forEach(function(pref) {
+        const root = getOwnerCode(pref.code, owners);
+        set[root] = true;
+    });
+    return Object.keys(set);
+}
+
+// 勝者コード用のデフォルト勢力カラーを決定
+function getDefaultFactionColor(code) {
+    const idx = (parseInt(code, 10) - 1) % FACTION_PALETTE.length;
+    return FACTION_PALETTE[Math.max(0, idx)];
+}
+
+// 勝者が敗者（および敗者の支配下にある全地域）を併合して保存
+function annexFaction(winnerCode, loserCode, preferredColor) {
+    const owners = loadOwners();
+    const painted = loadPaintedColors();
+
+    const winRoot = getOwnerCode(winnerCode, owners);
+    const loseRoot = getOwnerCode(loserCode, owners);
+
+    const beforeWinnerPop = getFactionPopulation(winRoot, owners);
+    const loserCodes = getOwnedCodes(loseRoot, owners);
+    const absorbedPop = getFactionPopulation(loseRoot, owners);
+
+    if (winRoot === loseRoot) {
+        return {
+            winnerCode: winRoot,
+            loserCode: loseRoot,
+            beforePopulation: beforeWinnerPop,
+            absorbedPopulation: 0,
+            afterPopulation: beforeWinnerPop,
+            absorbedCount: 0,
+            totalTerritories: getOwnedCodes(winRoot, owners).length,
+            color: painted[winRoot] || preferredColor || getDefaultFactionColor(winRoot)
+        };
+    }
+
+    // 敗者勢力の全領土を勝者勢力に編入
+    loserCodes.forEach(function(c) {
+        owners[c] = winRoot;
+    });
+
+    // 勝者勢力の色を決定し、支配下の全領土を同色に統一
+    const factionColor = painted[winRoot] || preferredColor || getDefaultFactionColor(winRoot);
+    const newOwnedCodes = getOwnedCodes(winRoot, owners);
+    newOwnedCodes.forEach(function(c) {
+        painted[c] = factionColor;
+    });
+
+    saveOwners(owners);
+    savePaintedColors(painted);
+
+    const afterWinnerPop = getFactionPopulation(winRoot, owners);
+    return {
+        winnerCode: winRoot,
+        loserCode: loseRoot,
+        beforePopulation: beforeWinnerPop,
+        absorbedPopulation: absorbedPop,
+        afterPopulation: afterWinnerPop,
+        absorbedCount: loserCodes.length,
+        totalTerritories: newOwnedCodes.length,
+        color: factionColor
+    };
+}
+
+// 併合状態と塗りをすべて初期状態へリセット
+function resetAllTerritories() {
+    localStorage.removeItem(OWNERS_STORAGE_KEY);
+    localStorage.removeItem(PAINTED_STORAGE_KEY);
 }

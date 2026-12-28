@@ -165,6 +165,47 @@
             background-color: #ddd;
         }
 
+        .territory-status-bar {
+            width: 100%;
+            max-width: 760px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+            padding: 8px 14px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        #faction-count-info {
+            font-weight: bold;
+            color: #333;
+        }
+
+        #faction-count-info.unified {
+            color: #d32f2f;
+        }
+
+        #reset-territory-btn {
+            padding: 6px 12px;
+            font-size: 13px;
+            border: 1px solid #d32f2f;
+            border-radius: 6px;
+            background-color: #fff5f5;
+            color: #c62828;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #reset-territory-btn:hover {
+            background-color: #ffebee;
+        }
+
         /* 色塗りパネル */
         #paint-panel {
             display: none;
@@ -269,6 +310,11 @@
         <div id="slot-right" class="fighter-slot" title="クリックで選択解除">2県目（右）: 未選択</div>
         <button id="start-battle-btn" type="button" disabled>戦闘開始！</button>
         <button id="clear-battle-btn" type="button">クリア</button>
+    </div>
+
+    <div id="territory-status-bar" class="territory-status-bar">
+        <span id="faction-count-info">残存勢力: 47 / 47</span>
+        <button id="reset-territory-btn" type="button">併合・領土をリセット</button>
     </div>
 
     <div id="paint-panel">
@@ -504,9 +550,10 @@
         document.addEventListener('DOMContentLoaded', function() {
             let currentMode = 'battle'; // 'battle' | 'paint'
             let currentColor = '#ff5555'; // デフォルト色
-            const storageKey = 'paintedPrefectures'; // localStorageのキー
+            let ownersData = loadOwners();
+            let paintedData = loadPaintedColors();
 
-            // バトル選択中の都道府県（要素・名前・人口）
+            // バトル選択中の勢力（代表コード・勢力情報）
             let selectedLeft = null;
             let selectedRight = null;
 
@@ -514,6 +561,9 @@
             const modePaintBtn = document.getElementById('mode-paint-btn');
             const modeDescription = document.getElementById('mode-description');
             const battlePanel = document.getElementById('battle-panel');
+            const territoryStatusBar = document.getElementById('territory-status-bar');
+            const factionCountInfo = document.getElementById('faction-count-info');
+            const resetTerritoryBtn = document.getElementById('reset-territory-btn');
             const paintPanel = document.getElementById('paint-panel');
             const mapContainer = document.getElementById('map-container');
             const slotLeft = document.getElementById('slot-left');
@@ -522,33 +572,85 @@
             const clearBattleBtn = document.getElementById('clear-battle-btn');
             const hoverInfo = document.getElementById('hover-info');
 
-            // 都道府県情報を取得するヘルパー
-            function getPrefectureInfo(prefEl) {
-                const code = prefEl.getAttribute('data-code');
-                const fromData = getPrefectureByCode(code);
-                if (fromData) {
-                    return fromData;
+            const prefectures = document.querySelectorAll('.prefecture');
+            const prefElByCode = {};
+            prefectures.forEach(function(el) {
+                prefElByCode[el.getAttribute('data-code')] = el;
+            });
+
+            // 勢力名表示（複数地域を支配している場合は地域数を付与）
+            function formatFactionLabel(faction) {
+                if (faction.territoryCount > 1) {
+                    return faction.name + '（' + faction.territoryCount + '地域）';
                 }
-                const titleEl = prefEl.querySelector('title');
-                const rawName = titleEl ? titleEl.textContent.split('/')[0].trim() : '不明';
-                return { code: code, name: rawName, population: 1000000 };
+                return faction.name;
             }
 
-            // localStorageから保存されたデータを読み込む関数
-            function loadPaintedPrefectures() {
-                const saved = localStorage.getItem(storageKey);
-                return saved ? JSON.parse(saved) : {}; // 保存データがない場合は空オブジェクト
+            // 地図上の色・ツールチップ・残存勢力数を現在のデータに合わせて更新
+            function refreshMapVisuals() {
+                prefectures.forEach(function(prefecture) {
+                    const code = prefecture.getAttribute('data-code');
+                    const pref = getPrefectureByCode(code);
+                    const faction = getFactionInfo(code, ownersData);
+
+                    if (paintedData[code]) {
+                        prefecture.setAttribute('fill', paintedData[code]);
+                    } else {
+                        prefecture.setAttribute('fill', '#EEEEEE');
+                    }
+
+                    const titleEl = prefecture.querySelector('title');
+                    if (titleEl && pref) {
+                        if (faction.ownerCode !== code) {
+                            titleEl.textContent = pref.name + '（' + faction.name + 'に併合済 ／ 勢力総兵力: ' + formatPopulation(faction.population) + '）';
+                        } else if (faction.territoryCount > 1) {
+                            titleEl.textContent = pref.name + '（支配: ' + faction.territoryCount + '地域 ／ 総兵力: ' + formatPopulation(faction.population) + '）';
+                        } else {
+                            titleEl.textContent = pref.name + '（兵力: ' + formatPopulation(pref.population) + '）';
+                        }
+                    }
+                });
+
+                const activeFactions = getActiveFactionCodes(ownersData);
+                if (activeFactions.length === 1) {
+                    const champ = getFactionInfo(activeFactions[0], ownersData);
+                    factionCountInfo.textContent = '🎉 ' + champ.name + ' が全国統一を達成！（総人口 ' + formatPopulation(champ.population) + '）';
+                    factionCountInfo.classList.add('unified');
+                } else {
+                    factionCountInfo.textContent = '残存勢力: ' + activeFactions.length + ' / 47（勝った県が負けた県の人口を併合します）';
+                    factionCountInfo.classList.remove('unified');
+                }
             }
 
-            // localStorageにデータを保存する関数
-            function savePaintedPrefectures(data) {
-                localStorage.setItem(storageKey, JSON.stringify(data));
+            // バトル選択ハイライトを全県に反映
+            function applyBattleHighlights() {
+                prefectures.forEach(function(el) {
+                    el.classList.remove('battle-left', 'battle-right');
+                });
+                if (selectedLeft) {
+                    selectedLeft.ownedCodes.forEach(function(c) {
+                        const el = prefElByCode[c];
+                        if (el) {
+                            el.classList.add('battle-left');
+                            el.parentNode.appendChild(el);
+                        }
+                    });
+                }
+                if (selectedRight) {
+                    selectedRight.ownedCodes.forEach(function(c) {
+                        const el = prefElByCode[c];
+                        if (el) {
+                            el.classList.add('battle-right');
+                            el.parentNode.appendChild(el);
+                        }
+                    });
+                }
             }
 
             // バトル選択UIの表示を更新
             function updateBattleUI() {
                 if (selectedLeft) {
-                    slotLeft.innerHTML = '左: ' + selectedLeft.name + '<span class="fighter-pop">兵力 ' + formatPopulation(selectedLeft.population) + '</span>';
+                    slotLeft.innerHTML = '左: ' + formatFactionLabel(selectedLeft) + '<span class="fighter-pop">総兵力 ' + formatPopulation(selectedLeft.population) + '</span>';
                     slotLeft.classList.add('filled-left');
                 } else {
                     slotLeft.textContent = '1県目（左）: 未選択';
@@ -556,28 +658,23 @@
                 }
 
                 if (selectedRight) {
-                    slotRight.innerHTML = '右: ' + selectedRight.name + '<span class="fighter-pop">兵力 ' + formatPopulation(selectedRight.population) + '</span>';
+                    slotRight.innerHTML = '右: ' + formatFactionLabel(selectedRight) + '<span class="fighter-pop">総兵力 ' + formatPopulation(selectedRight.population) + '</span>';
                     slotRight.classList.add('filled-right');
                 } else {
                     slotRight.textContent = '2県目（右）: 未選択';
                     slotRight.classList.remove('filled-right');
                 }
 
+                applyBattleHighlights();
                 startBattleBtn.disabled = !(selectedLeft && selectedRight);
             }
 
             function clearLeftSelection() {
-                if (selectedLeft) {
-                    selectedLeft.el.classList.remove('battle-left');
-                    selectedLeft = null;
-                }
+                selectedLeft = null;
             }
 
             function clearRightSelection() {
-                if (selectedRight) {
-                    selectedRight.el.classList.remove('battle-right');
-                    selectedRight = null;
-                }
+                selectedRight = null;
             }
 
             function clearBattleSelection() {
@@ -593,13 +690,15 @@
                     modeBattleBtn.classList.add('active');
                     modePaintBtn.classList.remove('active');
                     battlePanel.style.display = 'flex';
+                    territoryStatusBar.style.display = 'flex';
                     paintPanel.style.display = 'none';
                     mapContainer.classList.add('mode-battle');
-                    modeDescription.textContent = '地図から戦わせる2つの都道府県をクリックして選び、「戦闘開始！」を押してください。';
+                    modeDescription.textContent = '地図から戦わせる2つの勢力（都道府県）をクリックして選び、「戦闘開始！」を押してください。';
                 } else {
                     modePaintBtn.classList.add('active');
                     modeBattleBtn.classList.remove('active');
                     battlePanel.style.display = 'none';
+                    territoryStatusBar.style.display = 'none';
                     paintPanel.style.display = 'flex';
                     mapContainer.classList.remove('mode-battle');
                     modeDescription.textContent = '色を選択してから都道府県をクリックするとその色で塗られます。もう一度クリックすると元に戻ります。';
@@ -620,17 +719,29 @@
             });
             clearBattleBtn.addEventListener('click', clearBattleSelection);
 
+            // 併合・領土をすべて初期状態にリセット
+            resetTerritoryBtn.addEventListener('click', function() {
+                if (!window.confirm('すべての併合状態と地図の塗りを初期状態（47都道府県）に戻しますか？')) {
+                    return;
+                }
+                resetAllTerritories();
+                ownersData = loadOwners();
+                paintedData = loadPaintedColors();
+                clearBattleSelection();
+                refreshMapVisuals();
+            });
+
             // 戦闘開始ボタンで battle.html へ遷移
             startBattleBtn.addEventListener('click', function() {
                 if (!selectedLeft || !selectedRight) return;
                 const params = new URLSearchParams({
                     left: selectedLeft.name,
                     right: selectedRight.name,
-                    leftCode: selectedLeft.code,
-                    rightCode: selectedRight.code
+                    leftCode: selectedLeft.ownerCode,
+                    rightCode: selectedRight.ownerCode
                 });
-                const leftColor = paintedData[selectedLeft.code];
-                const rightColor = paintedData[selectedRight.code];
+                const leftColor = paintedData[selectedLeft.ownerCode];
+                const rightColor = paintedData[selectedRight.ownerCode];
                 if (leftColor) params.set('leftColor', leftColor);
                 if (rightColor) params.set('rightColor', rightColor);
 
@@ -644,11 +755,8 @@
             colorBtns.forEach(function(btn) {
                 btn.style.backgroundColor = btn.dataset.color;
                 btn.addEventListener('click', function() {
-                    // 選択された色をcurrentColorに設定
                     currentColor = this.dataset.color;
-                    // 他のボタンの選択状態を解除
                     colorBtns.forEach(b => b.classList.remove('selected'));
-                    // このボタンを選択状態に
                     this.classList.add('selected');
                 });
             });
@@ -656,47 +764,38 @@
             // デフォルトで最初のボタンを選択
             colorBtns[0].classList.add('selected');
 
-            // 保存されたデータを読み込み
-            const paintedData = loadPaintedPrefectures();
-
-            // "prefecture" クラスを持つ全ての要素（各都道府県のグループ）を取得
-            const prefectures = document.querySelectorAll('.prefecture');
-
-            // 取得した要素それぞれにクリック・ホバーイベントを設定
+            // 各都道府県にホバー・クリックイベントを設定
             prefectures.forEach(function(prefecture) {
-                const info = getPrefectureInfo(prefecture);
-                const code = info.code;
-                const name = info.name;
-                const population = info.population;
-
-                // ツールチップにも人口を表示
-                const titleEl = prefecture.querySelector('title');
-                if (titleEl) {
-                    titleEl.textContent = name + '（人口: ' + formatPopulation(population) + '）';
-                }
-                
-                // 保存された色があれば適用
-                if (paintedData[code]) {
-                    prefecture.setAttribute('fill', paintedData[code]);
-                }
+                const code = prefecture.getAttribute('data-code');
+                const pref = getPrefectureByCode(code);
 
                 prefecture.addEventListener('mouseenter', function() {
-                    hoverInfo.textContent = name + ' ／ 兵力（人口）: ' + formatPopulation(population) + '（約' + formatPopulationShort(population) + '）';
+                    if (!pref) return;
+                    const faction = getFactionInfo(code, ownersData);
+                    if (faction.ownerCode !== code) {
+                        hoverInfo.textContent = pref.name + '（' + faction.name + 'に併合済・' + faction.territoryCount + '地域支配） ／ 勢力総兵力: ' + formatPopulation(faction.population);
+                    } else if (faction.territoryCount > 1) {
+                        hoverInfo.textContent = pref.name + '（支配: ' + faction.territoryCount + '地域） ／ 総兵力: ' + formatPopulation(faction.population) + '（元人口 ' + formatPopulation(pref.population) + '）';
+                    } else {
+                        hoverInfo.textContent = pref.name + ' ／ 兵力（人口）: ' + formatPopulation(pref.population) + '（約' + formatPopulationShort(pref.population) + '）';
+                    }
                 });
 
                 prefecture.addEventListener('mouseleave', function() {
-                    hoverInfo.textContent = '都道府県にマウスを合わせると人口（兵士数）が表示されます';
+                    hoverInfo.textContent = '都道府県にマウスを合わせると人口（兵士数）や併合状況が表示されます';
                 });
 
                 prefecture.addEventListener('click', function() {
                     if (currentMode === 'battle') {
-                        // すでに選択されている県をクリックしたら解除
-                        if (selectedLeft && selectedLeft.code === code) {
+                        const faction = getFactionInfo(code, ownersData);
+
+                        // すでに選択されている勢力をクリックしたら解除
+                        if (selectedLeft && selectedLeft.ownerCode === faction.ownerCode) {
                             clearLeftSelection();
                             updateBattleUI();
                             return;
                         }
-                        if (selectedRight && selectedRight.code === code) {
+                        if (selectedRight && selectedRight.ownerCode === faction.ownerCode) {
                             clearRightSelection();
                             updateBattleUI();
                             return;
@@ -704,14 +803,9 @@
 
                         // 左が未選択なら左へ、左が選択済みなら右へ（両方埋まっていたら右を入れ替え）
                         if (!selectedLeft) {
-                            selectedLeft = { code: code, name: name, population: population, el: this };
-                            this.classList.add('battle-left');
-                            this.parentNode.appendChild(this);
+                            selectedLeft = faction;
                         } else {
-                            clearRightSelection();
-                            selectedRight = { code: code, name: name, population: population, el: this };
-                            this.classList.add('battle-right');
-                            this.parentNode.appendChild(this);
+                            selectedRight = faction;
                         }
                         updateBattleUI();
                         return;
@@ -720,30 +814,35 @@
                     // 色塗りモードの処理
                     const currentFill = this.getAttribute('fill');
                     if (currentFill === '#EEEEEE' || !currentFill) {
-                        // 元の色なら選択色に変更
                         this.setAttribute('fill', currentColor);
-                        paintedData[code] = currentColor; // 保存データに追加
+                        paintedData[code] = currentColor;
                     } else {
-                        // 塗られているなら元に戻す
                         this.setAttribute('fill', '#EEEEEE');
-                        delete paintedData[code]; // 保存データから削除
+                        delete paintedData[code];
                     }
-                    // localStorageを更新
-                    savePaintedPrefectures(paintedData);
+                    savePaintedColors(paintedData);
                 });
             });
 
-            // リセットボタンのイベント
+            // 塗りのみリセットボタンのイベント
             const resetBtn = document.getElementById('reset-btn');
             resetBtn.addEventListener('click', function() {
-                // 全ての都道府県を元の色に戻す
                 prefectures.forEach(function(prefecture) {
                     prefecture.setAttribute('fill', '#EEEEEE');
                 });
-                // localStorageをクリア
-                localStorage.removeItem(storageKey);
-                // メモリ上のデータもクリア
-                Object.keys(paintedData).forEach(key => delete paintedData[key]);
+                localStorage.removeItem(PAINTED_STORAGE_KEY);
+                paintedData = {};
+            });
+
+            // 初期表示反映（ブラウザの「戻る」で復帰した際も最新併合状態を反映）
+            refreshMapVisuals();
+            window.addEventListener('pageshow', function(event) {
+                if (event.persisted) {
+                    ownersData = loadOwners();
+                    paintedData = loadPaintedColors();
+                    clearBattleSelection();
+                    refreshMapVisuals();
+                }
             });
         });
     </script>

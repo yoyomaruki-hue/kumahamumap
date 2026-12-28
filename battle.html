@@ -283,6 +283,18 @@
             color: #d32f2f;
         }
 
+        .result-annex {
+            font-size: 15px;
+            font-weight: bold;
+            color: #1b5e20;
+            background-color: #e8f5e9;
+            border: 2px solid #66bb6a;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
         .result-stats {
             font-size: 14px;
             color: #333;
@@ -386,11 +398,11 @@
         <div id="result-overlay" class="result-overlay">
             <div class="result-card">
                 <h2 id="result-title" class="result-title">勝利！</h2>
+                <div id="result-annex" class="result-annex"></div>
                 <div id="result-stats" class="result-stats"></div>
                 <div class="result-actions">
-                    <button id="result-rematch-btn" class="result-btn primary" type="button">もう一度戦う</button>
-                    <button id="result-conquer-btn" class="result-btn conquer" type="button">勝者の色で領土を塗る</button>
-                    <a href="index.html" class="result-btn secondary">全国地図に戻る</a>
+                    <a href="index.html" class="result-btn conquer">全国地図に戻る</a>
+                    <button id="result-rematch-btn" class="result-btn secondary" type="button">もう一度戦う</button>
                 </div>
             </div>
         </div>
@@ -406,32 +418,47 @@
             const BASE_SIZE = 86;
             const MAX_FIELD_UNITS_PER_SIDE = 48;
 
-            // URLパラメータから対戦する2県を取得
+            // 対戦開始前の領土・色スナップショットを保持（再戦時に正しく元に戻すため）
+            const initialOwnersSnapshot = loadOwners();
+            const initialPaintedSnapshot = loadPaintedColors();
+
+            // URLパラメータから対戦する2勢力を取得
             const urlParams = new URLSearchParams(window.location.search);
-            const leftPref =
+            const leftPrefRaw =
                 getPrefectureByCode(urlParams.get('leftCode')) ||
                 getPrefectureByName(urlParams.get('left')) ||
                 getPrefectureByCode('13'); // デフォルト: 東京都
-            const rightPref =
+            const rightPrefRaw =
                 getPrefectureByCode(urlParams.get('rightCode')) ||
                 getPrefectureByName(urlParams.get('right')) ||
                 getPrefectureByCode('27'); // デフォルト: 大阪府
 
-            const leftColor = urlParams.get('leftColor') || '#ff5555';
-            const rightColor = urlParams.get('rightColor') || '#5555ff';
+            const leftFaction = getFactionInfo(leftPrefRaw.code, initialOwnersSnapshot);
+            const rightFaction = getFactionInfo(rightPrefRaw.code, initialOwnersSnapshot);
+            const leftPref = leftFaction.leader;
+            const rightPref = rightFaction.leader;
+
+            const leftColor = urlParams.get('leftColor') || initialPaintedSnapshot[leftFaction.ownerCode] || '#ff5555';
+            const rightColor = urlParams.get('rightColor') || initialPaintedSnapshot[rightFaction.ownerCode] || '#5555ff';
+
+            function formatFactionTitle(faction) {
+                return faction.territoryCount > 1
+                    ? faction.name + '（' + faction.territoryCount + '地域）'
+                    : faction.name;
+            }
 
             // 1部隊あたりの兵士数を最大人口に応じてキリのいい値で決定
             function chooseUnitScale(maxPopulation) {
-                const candidates = [10000, 20000, 50000, 100000, 150000, 200000];
+                const candidates = [10000, 20000, 50000, 100000, 150000, 200000, 300000, 500000, 1000000, 1500000];
                 for (let i = 0; i < candidates.length; i++) {
                     if (maxPopulation / candidates[i] <= 115) {
                         return candidates[i];
                     }
                 }
-                return 200000;
+                return 1500000;
             }
 
-            const unitScale = chooseUnitScale(Math.max(leftPref.population, rightPref.population));
+            const unitScale = chooseUnitScale(Math.max(leftFaction.population, rightFaction.population));
 
             // DOM要素
             const canvas = document.getElementById('battle-canvas');
@@ -451,9 +478,9 @@
             const battleStatusEl = document.getElementById('battle-status');
             const resultOverlay = document.getElementById('result-overlay');
             const resultTitle = document.getElementById('result-title');
+            const resultAnnex = document.getElementById('result-annex');
             const resultStats = document.getElementById('result-stats');
             const resultRematchBtn = document.getElementById('result-rematch-btn');
-            const resultConquerBtn = document.getElementById('result-conquer-btn');
             const pauseBtn = document.getElementById('pause-btn');
             const restartBtn = document.getElementById('restart-btn');
             const speedBtns = [
@@ -463,10 +490,12 @@
             ];
 
             // ヘッダー・初期ラベル設定
-            battleTitle.textContent = leftPref.name + ' VS ' + rightPref.name;
-            document.title = leftPref.name + ' VS ' + rightPref.name + ' - 県バトルシーン';
-            leftNameEl.textContent = leftPref.name;
-            rightNameEl.textContent = rightPref.name;
+            const leftDisplayName = formatFactionTitle(leftFaction);
+            const rightDisplayName = formatFactionTitle(rightFaction);
+            battleTitle.textContent = leftDisplayName + ' VS ' + rightDisplayName;
+            document.title = leftDisplayName + ' VS ' + rightDisplayName + ' - 県バトルシーン';
+            leftNameEl.textContent = leftDisplayName;
+            rightNameEl.textContent = rightDisplayName;
             unitScaleBadgeEl.textContent = '1部隊 = ' + formatPopulationShort(unitScale);
 
             // 画像アセット読み込み
@@ -489,17 +518,19 @@
                 return {
                     left: {
                         pref: leftPref,
+                        faction: leftFaction,
                         color: leftColor,
-                        initial: leftPref.population,
-                        reserve: leftPref.population,
+                        initial: leftFaction.population,
+                        reserve: leftFaction.population,
                         spawnTimer: 0,
                         baseFlash: 0
                     },
                     right: {
                         pref: rightPref,
+                        faction: rightFaction,
                         color: rightColor,
-                        initial: rightPref.population,
-                        reserve: rightPref.population,
+                        initial: rightFaction.population,
+                        reserve: rightFaction.population,
                         spawnTimer: 0,
                         baseFlash: 0
                     },
@@ -591,7 +622,11 @@
                 return Math.max(0, Math.round(total));
             }
 
-            function initBattle() {
+            function initBattle(restoreSnapshot) {
+                if (restoreSnapshot) {
+                    saveOwners(initialOwnersSnapshot);
+                    savePaintedColors(initialPaintedSnapshot);
+                }
                 state = createInitialState();
                 isPaused = false;
                 pauseBtn.textContent = '一時停止';
@@ -781,27 +816,37 @@
                     battleStatusEl.textContent = '引き分け！';
                     resultTitle.textContent = '引き分け！';
                     resultTitle.style.color = '#555';
-                    resultConquerBtn.style.display = 'none';
+                    resultAnnex.style.display = 'none';
                     resultStats.innerHTML =
-                        '両軍ともに全滅しました。<br>戦闘時間: ' + sec + ' 秒';
+                        '両軍ともに全滅したため併合は発生しませんでした。<br>戦闘時間: ' + sec + ' 秒';
                 } else {
                     const winnerKey = state.winner;
                     const loserKey = winnerKey === 'left' ? 'right' : 'left';
-                    const winnerPref = state[winnerKey].pref;
-                    const loserPref = state[loserKey].pref;
+                    const winnerFaction = state[winnerKey].faction;
+                    const loserFaction = state[loserKey].faction;
                     const remain = winnerKey === 'left' ? leftTotal : rightTotal;
-                    const remainRate = ((remain / winnerPref.population) * 100).toFixed(1);
-                    const defeated = loserPref.population;
+                    const remainRate = ((remain / winnerFaction.population) * 100).toFixed(1);
 
-                    battleStatusEl.textContent = winnerPref.name + 'の勝利！';
-                    resultTitle.textContent = winnerPref.name + ' の勝利！';
+                    // 勝った勢力が負けた勢力の人口・領土を併合して保存
+                    const annex = annexFaction(winnerFaction.ownerCode, loserFaction.ownerCode, state[winnerKey].color);
+
+                    battleStatusEl.textContent = winnerFaction.name + 'の勝利！';
+                    resultTitle.textContent = winnerFaction.name + ' の勝利！';
                     resultTitle.style.color = winnerKey === 'left' ? '#d32f2f' : '#1565c0';
-                    resultConquerBtn.style.display = 'inline-block';
-                    resultConquerBtn.textContent = winnerPref.name + 'の色で' + loserPref.name + 'を塗って戻る';
+
+                    resultAnnex.style.display = 'block';
+                    if (annex.absorbedCount > 0) {
+                        resultAnnex.innerHTML =
+                            winnerFaction.name + ' が ' + formatFactionTitle(loserFaction) + ' の人口（' + formatPopulation(annex.absorbedPopulation) + '）を併合しました！<br>' +
+                            '新総兵力: ' + formatPopulation(annex.beforePopulation) + ' → <strong>' + formatPopulation(annex.afterPopulation) + '</strong>（支配: ' + annex.totalTerritories + '地域）';
+                    } else {
+                        resultAnnex.innerHTML =
+                            winnerFaction.name + ' 勢力はすでに統合済みです（総兵力: <strong>' + formatPopulation(annex.afterPopulation) + '</strong>）';
+                    }
 
                     resultStats.innerHTML =
-                        '<strong>勝者:</strong> ' + winnerPref.name + '（残存兵力 ' + formatPopulation(remain) + ' ／ 生存率 ' + remainRate + '%）<br>' +
-                        '<strong>敗者:</strong> ' + loserPref.name + '（初期兵力 ' + formatPopulation(defeated) + '）<br>' +
+                        '<strong>戦闘残存兵力:</strong> ' + formatPopulation(remain) + '（生存率 ' + remainRate + '%）<br>' +
+                        '<strong>撃破した敵兵力:</strong> ' + formatPopulation(loserFaction.population) + '<br>' +
                         '<strong>戦闘時間:</strong> ' + sec + ' 秒';
                 }
 
@@ -1028,29 +1073,11 @@
                 battleStatusEl.textContent = isPaused ? '一時停止中' : '合戦中！';
             });
 
-            restartBtn.addEventListener('click', initBattle);
-            resultRematchBtn.addEventListener('click', initBattle);
-
-            // 勝者の色で敗者の県を塗って地図に戻る
-            resultConquerBtn.addEventListener('click', function() {
-                if (!state.winner || state.winner === 'draw') return;
-                const storageKey = 'paintedPrefectures';
-                const saved = localStorage.getItem(storageKey);
-                const paintedData = saved ? JSON.parse(saved) : {};
-                const winnerKey = state.winner;
-                const loserKey = winnerKey === 'left' ? 'right' : 'left';
-                const winnerCode = state[winnerKey].pref.code;
-                const loserCode = state[loserKey].pref.code;
-                const conquerColor = paintedData[winnerCode] || state[winnerKey].color;
-
-                paintedData[winnerCode] = conquerColor;
-                paintedData[loserCode] = conquerColor;
-                localStorage.setItem(storageKey, JSON.stringify(paintedData));
-                window.location.href = 'index.html';
-            });
+            restartBtn.addEventListener('click', function() { initBattle(true); });
+            resultRematchBtn.addEventListener('click', function() { initBattle(true); });
 
             // 開始
-            initBattle();
+            initBattle(false);
             requestAnimationFrame(gameLoop);
         })();
     </script>
