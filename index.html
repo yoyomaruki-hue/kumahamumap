@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>日本地図 クリック塗りつぶし</title>
+    <title>日本地図 クリック＆バトルマップ</title>
     <style>
         body {
             font-family: sans-serif;
@@ -16,6 +16,138 @@
 
         h1 {
             color: #333;
+            margin-bottom: 8px;
+        }
+
+        .description {
+            color: #555;
+            margin-top: 0;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        /* モード切替タブ */
+        .mode-switch {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .mode-btn {
+            padding: 10px 20px;
+            font-size: 15px;
+            font-weight: bold;
+            border: 2px solid #bbb;
+            border-radius: 8px;
+            background-color: #fff;
+            color: #444;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .mode-btn:hover {
+            border-color: #666;
+        }
+
+        .mode-btn.active {
+            background-color: #333;
+            color: #fff;
+            border-color: #333;
+        }
+
+        /* バトル選択パネル */
+        #battle-panel {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding: 14px 20px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 760px;
+            box-sizing: border-box;
+        }
+
+        .fighter-slot {
+            min-width: 140px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: bold;
+            text-align: center;
+            border: 2px dashed #ccc;
+            background-color: #fafafa;
+            color: #888;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .fighter-slot.filled-left {
+            border: 2px solid #e53935;
+            background-color: #ffebee;
+            color: #b71c1c;
+        }
+
+        .fighter-slot.filled-right {
+            border: 2px solid #1e88e5;
+            background-color: #e3f2fd;
+            color: #0d47a1;
+        }
+
+        .vs-badge {
+            font-size: 20px;
+            font-weight: 900;
+            color: #e53935;
+            letter-spacing: 1px;
+        }
+
+        #start-battle-btn {
+            padding: 10px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            background-color: #d32f2f;
+            color: #fff;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        #start-battle-btn:hover:not(:disabled) {
+            background-color: #b71c1c;
+            transform: translateY(-1px);
+        }
+
+        #start-battle-btn:disabled {
+            background-color: #ccc;
+            color: #777;
+            cursor: not-allowed;
+        }
+
+        #clear-battle-btn {
+            padding: 10px 14px;
+            font-size: 14px;
+            border: 1px solid #bbb;
+            border-radius: 8px;
+            background-color: #eee;
+            color: #333;
+            cursor: pointer;
+        }
+
+        #clear-battle-btn:hover {
+            background-color: #ddd;
+        }
+
+        /* 色塗りパネル */
+        #paint-panel {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 16px;
         }
 
         /* 地図の表示サイズ調整 */
@@ -31,12 +163,25 @@
         /* SVG内の都道府県（.prefectureクラス）に対するスタイル */
         .prefecture {
             cursor: pointer; /* マウスカーソルを指マークにする */
-            transition: fill 0.2s ease; /* 色の変化を滑らかにする */
+            transition: fill 0.2s ease, stroke 0.2s ease; /* 色の変化を滑らかにする */
         }
 
         /* マウスを乗せた時の色 */
         .prefecture:hover {
             fill: #cccccc !important;
+        }
+
+        /* バトル選択中の都道府県ハイライト（バトル選択モード時のみ表示） */
+        .map-container.mode-battle .prefecture.battle-left {
+            stroke: #d32f2f !important;
+            stroke-width: 3.5 !important;
+            fill: #ff8a80 !important;
+        }
+
+        .map-container.mode-battle .prefecture.battle-right {
+            stroke: #1976d2 !important;
+            stroke-width: 3.5 !important;
+            fill: #82b1ff !important;
         }
         
         /* 境界線などはクリックに反応させない */
@@ -46,7 +191,7 @@
 
         /* パレットのスタイル */
         #palette {
-            margin-bottom: 20px;
+            margin-bottom: 12px;
             text-align: center;
         }
 
@@ -71,13 +216,12 @@
 
         /* リセットボタンのスタイル */
         #reset-btn {
-            margin-bottom: 20px;
-            padding: 10px 20px;
+            padding: 8px 18px;
             background-color: #ccc;
             border: 2px solid #999;
             border-radius: 5px;
             cursor: pointer;
-            font-size: 16px;
+            font-size: 15px;
             transition: background-color 0.2s;
         }
 
@@ -88,21 +232,36 @@
 </head>
 <body>
 
-    <h1>都道府県 クリックマップ</h1>
-    <p>色を選択してから都道府県をクリックするとその色で塗られます。もう一度クリックすると元に戻ります。</p>
+    <h1>日本全国 県バトルマップ</h1>
+    <p id="mode-description" class="description">地図から戦わせる2つの都道府県をクリックして選び、「戦闘開始！」を押してください。</p>
 
-    <div id="palette">
-        <button class="color-btn" data-color="#ff5555">赤</button>
-        <button class="color-btn" data-color="#5555ff">青</button>
-        <button class="color-btn" data-color="#55ff55">緑</button>
-        <button class="color-btn" data-color="#ffff55">黄</button>
-        <button class="color-btn" data-color="#ff55ff">紫</button>
-        <button class="color-btn" data-color="#55ffff">水色</button>
+    <div class="mode-switch">
+        <button id="mode-battle-btn" class="mode-btn active" type="button">バトル選択モード</button>
+        <button id="mode-paint-btn" class="mode-btn" type="button">色塗りモード</button>
     </div>
 
-    <button id="reset-btn">リセット</button>
+    <div id="battle-panel">
+        <div id="slot-left" class="fighter-slot" title="クリックで選択解除">1県目（左）: 未選択</div>
+        <span class="vs-badge">VS</span>
+        <div id="slot-right" class="fighter-slot" title="クリックで選択解除">2県目（右）: 未選択</div>
+        <button id="start-battle-btn" type="button" disabled>戦闘開始！</button>
+        <button id="clear-battle-btn" type="button">クリア</button>
+    </div>
 
-    <div class="map-container">
+    <div id="paint-panel">
+        <div id="palette">
+            <button class="color-btn" data-color="#ff5555">赤</button>
+            <button class="color-btn" data-color="#5555ff">青</button>
+            <button class="color-btn" data-color="#55ff55">緑</button>
+            <button class="color-btn" data-color="#ffff55">黄</button>
+            <button class="color-btn" data-color="#ff55ff">紫</button>
+            <button class="color-btn" data-color="#55ffff">水色</button>
+        </div>
+
+        <button id="reset-btn">塗りをリセット</button>
+    </div>
+
+    <div id="map-container" class="map-container mode-battle">
         <svg class="geolonia-svg-map" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg">
           <title>Japanese Prefectures</title>
           <desc>Created by Geolonia (https://geolonia.com/).</desc>
@@ -317,8 +476,35 @@
     <script>
         // DOMが読み込まれたら実行
         document.addEventListener('DOMContentLoaded', function() {
+            let currentMode = 'battle'; // 'battle' | 'paint'
             let currentColor = '#ff5555'; // デフォルト色
             const storageKey = 'paintedPrefectures'; // localStorageのキー
+
+            // バトル選択中の都道府県（要素と名前）
+            let selectedLeft = null;
+            let selectedRight = null;
+
+            const modeBattleBtn = document.getElementById('mode-battle-btn');
+            const modePaintBtn = document.getElementById('mode-paint-btn');
+            const modeDescription = document.getElementById('mode-description');
+            const battlePanel = document.getElementById('battle-panel');
+            const paintPanel = document.getElementById('paint-panel');
+            const mapContainer = document.getElementById('map-container');
+            const slotLeft = document.getElementById('slot-left');
+            const slotRight = document.getElementById('slot-right');
+            const startBattleBtn = document.getElementById('start-battle-btn');
+            const clearBattleBtn = document.getElementById('clear-battle-btn');
+
+            // 都道府県の正式名称を返すヘルパー
+            function getPrefectureName(prefEl) {
+                const titleEl = prefEl.querySelector('title');
+                const rawName = titleEl ? titleEl.textContent.split('/')[0].trim() : '';
+                if (!rawName) return '不明';
+                if (rawName === '北海道') return '北海道';
+                if (rawName === '東京') return '東京都';
+                if (rawName === '大阪' || rawName === '京都') return rawName + '府';
+                return rawName + '県';
+            }
 
             // localStorageから保存されたデータを読み込む関数
             function loadPaintedPrefectures() {
@@ -330,6 +516,96 @@
             function savePaintedPrefectures(data) {
                 localStorage.setItem(storageKey, JSON.stringify(data));
             }
+
+            // バトル選択UIの表示を更新
+            function updateBattleUI() {
+                if (selectedLeft) {
+                    slotLeft.textContent = '左: ' + selectedLeft.name;
+                    slotLeft.classList.add('filled-left');
+                } else {
+                    slotLeft.textContent = '1県目（左）: 未選択';
+                    slotLeft.classList.remove('filled-left');
+                }
+
+                if (selectedRight) {
+                    slotRight.textContent = '右: ' + selectedRight.name;
+                    slotRight.classList.add('filled-right');
+                } else {
+                    slotRight.textContent = '2県目（右）: 未選択';
+                    slotRight.classList.remove('filled-right');
+                }
+
+                startBattleBtn.disabled = !(selectedLeft && selectedRight);
+            }
+
+            function clearLeftSelection() {
+                if (selectedLeft) {
+                    selectedLeft.el.classList.remove('battle-left');
+                    selectedLeft = null;
+                }
+            }
+
+            function clearRightSelection() {
+                if (selectedRight) {
+                    selectedRight.el.classList.remove('battle-right');
+                    selectedRight = null;
+                }
+            }
+
+            function clearBattleSelection() {
+                clearLeftSelection();
+                clearRightSelection();
+                updateBattleUI();
+            }
+
+            // モード切替
+            function setMode(mode) {
+                currentMode = mode;
+                if (mode === 'battle') {
+                    modeBattleBtn.classList.add('active');
+                    modePaintBtn.classList.remove('active');
+                    battlePanel.style.display = 'flex';
+                    paintPanel.style.display = 'none';
+                    mapContainer.classList.add('mode-battle');
+                    modeDescription.textContent = '地図から戦わせる2つの都道府県をクリックして選び、「戦闘開始！」を押してください。';
+                } else {
+                    modePaintBtn.classList.add('active');
+                    modeBattleBtn.classList.remove('active');
+                    battlePanel.style.display = 'none';
+                    paintPanel.style.display = 'flex';
+                    mapContainer.classList.remove('mode-battle');
+                    modeDescription.textContent = '色を選択してから都道府県をクリックするとその色で塗られます。もう一度クリックすると元に戻ります。';
+                }
+            }
+
+            modeBattleBtn.addEventListener('click', function() { setMode('battle'); });
+            modePaintBtn.addEventListener('click', function() { setMode('paint'); });
+
+            // スロットクリックで個別に選択解除
+            slotLeft.addEventListener('click', function() {
+                clearLeftSelection();
+                updateBattleUI();
+            });
+            slotRight.addEventListener('click', function() {
+                clearRightSelection();
+                updateBattleUI();
+            });
+            clearBattleBtn.addEventListener('click', clearBattleSelection);
+
+            // 戦闘開始ボタンで battle.html へ遷移
+            startBattleBtn.addEventListener('click', function() {
+                if (!selectedLeft || !selectedRight) return;
+                const params = new URLSearchParams({
+                    left: selectedLeft.name,
+                    right: selectedRight.name
+                });
+                const leftColor = paintedData[selectedLeft.code];
+                const rightColor = paintedData[selectedRight.code];
+                if (leftColor) params.set('leftColor', leftColor);
+                if (rightColor) params.set('rightColor', rightColor);
+
+                window.location.href = 'battle.html?' + params.toString();
+            });
 
             // パレットのボタンを取得
             const colorBtns = document.querySelectorAll('.color-btn');
@@ -359,6 +635,7 @@
             // 取得した要素それぞれにクリックイベントを設定
             prefectures.forEach(function(prefecture) {
                 const code = prefecture.getAttribute('data-code');
+                const name = getPrefectureName(prefecture);
                 
                 // 保存された色があれば適用
                 if (paintedData[code]) {
@@ -366,7 +643,35 @@
                 }
 
                 prefecture.addEventListener('click', function() {
-                    // 現在のfillを取得
+                    if (currentMode === 'battle') {
+                        // すでに選択されている県をクリックしたら解除
+                        if (selectedLeft && selectedLeft.code === code) {
+                            clearLeftSelection();
+                            updateBattleUI();
+                            return;
+                        }
+                        if (selectedRight && selectedRight.code === code) {
+                            clearRightSelection();
+                            updateBattleUI();
+                            return;
+                        }
+
+                        // 左が未選択なら左へ、左が選択済みなら右へ（両方埋まっていたら右を入れ替え）
+                        if (!selectedLeft) {
+                            selectedLeft = { code: code, name: name, el: this };
+                            this.classList.add('battle-left');
+                            this.parentNode.appendChild(this);
+                        } else {
+                            clearRightSelection();
+                            selectedRight = { code: code, name: name, el: this };
+                            this.classList.add('battle-right');
+                            this.parentNode.appendChild(this);
+                        }
+                        updateBattleUI();
+                        return;
+                    }
+
+                    // 色塗りモードの処理
                     const currentFill = this.getAttribute('fill');
                     if (currentFill === '#EEEEEE' || !currentFill) {
                         // 元の色なら選択色に変更
