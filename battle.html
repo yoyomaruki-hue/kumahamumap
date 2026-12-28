@@ -5,179 +5,331 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>県バトルシーン</title>
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: sans-serif;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 20px;
-            background: linear-gradient(to bottom, #87CEEB, #98FB98);
+            padding: 14px 16px 20px;
+            background: linear-gradient(to bottom, #87CEEB 0%, #c8f0c8 50%, #98FB98 100%);
             margin: 0;
-            height: 100vh;
-            overflow: hidden;
+            min-height: 100vh;
+            color: #222;
         }
 
-        h1 {
-            color: #333;
-            margin: 6px 0;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-        }
-
-        .battlefield {
-            position: relative;
-            width: 100%;
-            max-width: 1200px;
-            height: 600px;
-            background: linear-gradient(to bottom, #4CAF50, #8BC34A);
-            border: 2px solid #2E7D32;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
-            perspective: 1000px;
-        }
-
-        .base {
-            position: absolute;
-            bottom: 50px;
-            width: 100px;
-            height: 100px;
-            background: url('image/shiro.png') no-repeat center center;
-            background-size: cover;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: bold;
-            font-size: 14px;
-        }
-
-        .base.left {
-            left: 50px;
-        }
-
-        .base.right {
-            right: 50px;
-        }
-
-        .unit {
-            position: absolute;
-            width: 30px;
-            height: 30px;
-            background-size: contain;
-            background-repeat: no-repeat;
-            background-position: center;
-            bottom: 100px;
-            animation: attack 4s ease-in-out infinite;
-        }
-
-        .unit.left {
-            background-image: url('image/unit1.png');
-            left: 200px;
-        }
-
-        .unit.right {
-            background-image: url('image/unit2.png');
-            right: 200px;
-            animation: attack-right 4s ease-in-out infinite;
-        }
-
-        .unit:nth-child(1) { animation-delay: 0s; }
-        .unit:nth-child(2) { animation-delay: 0.5s; }
-        .unit:nth-child(3) { animation-delay: 1s; }
-        .unit:nth-child(4) { animation-delay: 1.5s; }
-        .unit:nth-child(5) { animation-delay: 2s; }
-        .unit:nth-child(6) { animation-delay: 0s; }
-        .unit:nth-child(7) { animation-delay: 0.5s; }
-        .unit:nth-child(8) { animation-delay: 1s; }
-        .unit:nth-child(9) { animation-delay: 1.5s; }
-        .unit:nth-child(10) { animation-delay: 2s; }
-
-        @keyframes attack {
-            0% { left: 200px; }
-            50% { left: 550px; }
-            100% { left: 200px; }
-        }
-
-        @keyframes attack-right {
-            0% { right: 200px; }
-            50% { right: 550px; }
-            100% { right: 200px; }
-        }
-
-        .battle-text {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            font-size: 24px;
-            color: #FF0000;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
-            animation: flash 1s ease-in-out infinite alternate;
-        }
-
-        @keyframes flash {
-            0% { opacity: 1; }
-            100% { opacity: 0.5; }
-        }
-
-        .county-name {
-            position: absolute;
-            bottom: 10px;
-            font-size: 18px;
-            font-weight: bold;
-            color: #333;
-            text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
-        }
-
-        .base.left .county-name {
-            left: 50px;
-        }
-
-        .base.right .county-name {
-            right: 50px;
-        }
         .header-bar {
             width: 100%;
-            max-width: 1200px;
+            max-width: 1100px;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 12px;
             margin-bottom: 10px;
         }
 
         .back-link {
-            padding: 8px 16px;
+            padding: 8px 14px;
             background-color: #ffffff;
             color: #333;
             text-decoration: none;
             font-weight: bold;
+            font-size: 14px;
             border: 2px solid #2E7D32;
             border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.18);
             transition: background-color 0.2s;
+            white-space: nowrap;
         }
 
         .back-link:hover {
             background-color: #e8f5e9;
         }
 
-        .header-spacer {
-            width: 150px;
+        h1 {
+            color: #222;
+            margin: 0;
+            font-size: clamp(20px, 2.6vw, 28px);
+            text-align: center;
+            text-shadow: 1px 1px 3px rgba(255,255,255,0.85);
         }
 
-        .county-label {
-            position: absolute;
-            top: -34px;
-            left: 50%;
-            transform: translateX(-50%);
-            white-space: nowrap;
-            padding: 4px 12px;
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .ctrl-btn {
+            padding: 7px 12px;
+            font-size: 13px;
+            font-weight: bold;
+            border: 2px solid #444;
             border-radius: 6px;
+            background-color: #fff;
+            color: #222;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .ctrl-btn:hover {
+            background-color: #f0f0f0;
+        }
+
+        .ctrl-btn.active {
+            background-color: #2E7D32;
+            color: #fff;
+            border-color: #1B5E20;
+        }
+
+        /* 兵力HUD */
+        .hud {
+            width: 100%;
+            max-width: 1100px;
+            background-color: rgba(255, 255, 255, 0.94);
+            border: 2px solid #2E7D32;
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+        }
+
+        .hud-sides {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 8px;
+        }
+
+        .side-info.right {
+            text-align: right;
+        }
+
+        .side-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .side-info.right .side-header {
+            flex-direction: row-reverse;
+        }
+
+        .side-name {
+            font-size: 18px;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .side-dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 1px solid rgba(0,0,0,0.3);
+        }
+
+        .side-dot.left {
+            background-color: #e53935;
+        }
+
+        .side-dot.right {
+            background-color: #1e88e5;
+        }
+
+        .side-troops {
             font-size: 16px;
             font-weight: bold;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .side-sub {
+            font-size: 12px;
+            color: #555;
+            margin-top: 3px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .hp-bar-bg {
+            width: 100%;
+            height: 14px;
+            background-color: #e0e0e0;
+            border-radius: 7px;
+            overflow: hidden;
+            border: 1px solid #bbb;
+        }
+
+        .hp-bar-fill {
+            height: 100%;
+            width: 100%;
+            transition: width 0.12s linear;
+        }
+
+        .hp-bar-fill.left {
+            background: linear-gradient(90deg, #ef5350, #c62828);
+        }
+
+        .hp-bar-fill.right {
+            background: linear-gradient(90deg, #1565c0, #42a5f5);
+            margin-left: auto;
+        }
+
+        .hud-center {
+            text-align: center;
+            min-width: 130px;
+        }
+
+        .unit-scale-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background-color: #f1f8e9;
+            border: 1px solid #81c784;
+            font-size: 12px;
+            font-weight: bold;
+            color: #2e7d32;
+            white-space: nowrap;
+        }
+
+        .battle-status-text {
+            margin-top: 4px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #d32f2f;
+        }
+
+        /* 戦力比率バー */
+        .ratio-bar {
+            width: 100%;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            display: flex;
+            background-color: #ccc;
+            border: 1px solid #999;
+        }
+
+        .ratio-left {
+            background-color: #e53935;
+            height: 100%;
+            transition: width 0.15s linear;
+        }
+
+        .ratio-right {
+            background-color: #1e88e5;
+            height: 100%;
+            transition: width 0.15s linear;
+        }
+
+        /* 戦場キャンバスコンテナ */
+        .battlefield-wrap {
+            position: relative;
+            width: 100%;
+            max-width: 1100px;
+            aspect-ratio: 1000 / 520;
+            border: 3px solid #2E7D32;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.28);
+            background-color: #4CAF50;
+        }
+
+        #battle-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* 決着オーバーレイ */
+        .result-overlay {
+            position: absolute;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.56);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .result-overlay.visible {
+            display: flex;
+        }
+
+        .result-card {
+            background-color: #fff;
+            border-radius: 14px;
+            padding: 24px 28px;
+            max-width: 460px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 28px rgba(0,0,0,0.4);
+            border: 3px solid #fbc02d;
+        }
+
+        .result-title {
+            font-size: 26px;
+            font-weight: 900;
+            margin: 0 0 10px;
+            color: #d32f2f;
+        }
+
+        .result-stats {
+            font-size: 14px;
+            color: #333;
+            line-height: 1.7;
+            margin-bottom: 18px;
+            background-color: #fafafa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 10px 14px;
+        }
+
+        .result-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .result-btn {
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        .result-btn:hover {
+            transform: translateY(-1px);
+            opacity: 0.92;
+        }
+
+        .result-btn.primary {
+            background-color: #d32f2f;
             color: #fff;
-            background-color: rgba(0, 0, 0, 0.72);
-            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
-            border: 2px solid #fff;
+        }
+
+        .result-btn.conquer {
+            background-color: #2e7d32;
+            color: #fff;
+        }
+
+        .result-btn.secondary {
+            background-color: #e0e0e0;
+            color: #222;
         }
     </style>
 </head>
@@ -185,53 +337,722 @@
     <div class="header-bar">
         <a href="index.html" class="back-link">← 全国地図に戻る</a>
         <h1 id="battle-title">県バトルシーン</h1>
-        <div class="header-spacer"></div>
-    </div>
-    <div class="battlefield">
-        <div class="base left">
-            <div id="left-county" class="county-label">県A</div>
+        <div class="controls">
+            <button id="speed-1" class="ctrl-btn active" type="button">1x</button>
+            <button id="speed-2" class="ctrl-btn" type="button">2x</button>
+            <button id="speed-4" class="ctrl-btn" type="button">4x</button>
+            <button id="pause-btn" class="ctrl-btn" type="button">一時停止</button>
+            <button id="restart-btn" class="ctrl-btn" type="button">再戦</button>
         </div>
-        <div class="base right">
-            <div id="right-county" class="county-label">県B</div>
-        </div>
-        <!-- 左側のユニット（5個） -->
-        <div class="unit left"></div>
-        <div class="unit left"></div>
-        <div class="unit left"></div>
-        <div class="unit left"></div>
-        <div class="unit left"></div>
-        <!-- 右側のユニット（5個） -->
-        <div class="unit right"></div>
-        <div class="unit right"></div>
-        <div class="unit right"></div>
-        <div class="unit right"></div>
-        <div class="unit right"></div>
-        <div class="battle-text">合戦中！</div>
     </div>
 
+    <div class="hud">
+        <div class="hud-sides">
+            <div class="side-info left">
+                <div class="side-header">
+                    <span class="side-name"><span class="side-dot left" id="left-dot"></span><span id="left-name">東京都</span></span>
+                    <span class="side-troops" id="left-troops">0人</span>
+                </div>
+                <div class="hp-bar-bg">
+                    <div class="hp-bar-fill left" id="left-bar"></div>
+                </div>
+                <div class="side-sub" id="left-sub">出撃中: 0部隊 ／ 待機: 0人</div>
+            </div>
+
+            <div class="hud-center">
+                <div class="unit-scale-badge" id="unit-scale-badge">1部隊 = 10万人</div>
+                <div class="battle-status-text" id="battle-status">合戦中！</div>
+            </div>
+
+            <div class="side-info right">
+                <div class="side-header">
+                    <span class="side-name"><span class="side-dot right" id="right-dot"></span><span id="right-name">大阪府</span></span>
+                    <span class="side-troops" id="right-troops">0人</span>
+                </div>
+                <div class="hp-bar-bg">
+                    <div class="hp-bar-fill right" id="right-bar"></div>
+                </div>
+                <div class="side-sub" id="right-sub">出撃中: 0部隊 ／ 待機: 0人</div>
+            </div>
+        </div>
+        <div class="ratio-bar">
+            <div class="ratio-left" id="ratio-left" style="width: 50%;"></div>
+            <div class="ratio-right" id="ratio-right" style="width: 50%;"></div>
+        </div>
+    </div>
+
+    <div class="battlefield-wrap">
+        <canvas id="battle-canvas" width="1000" height="520"></canvas>
+        <div id="result-overlay" class="result-overlay">
+            <div class="result-card">
+                <h2 id="result-title" class="result-title">勝利！</h2>
+                <div id="result-stats" class="result-stats"></div>
+                <div class="result-actions">
+                    <button id="result-rematch-btn" class="result-btn primary" type="button">もう一度戦う</button>
+                    <button id="result-conquer-btn" class="result-btn conquer" type="button">勝者の色で領土を塗る</button>
+                    <a href="index.html" class="result-btn secondary">全国地図に戻る</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="prefectures.js"></script>
     <script>
-        // URLパラメータから県名と色を取得
-        const urlParams = new URLSearchParams(window.location.search);
-        const leftCounty = urlParams.get('left') || '県A';
-        const rightCounty = urlParams.get('right') || '県B';
-        const leftColor = urlParams.get('leftColor');
-        const rightColor = urlParams.get('rightColor');
+        (function() {
+            const CANVAS_W = 1000;
+            const CANVAS_H = 520;
+            const BASE_LEFT = { x: 78, y: CANVAS_H / 2 };
+            const BASE_RIGHT = { x: CANVAS_W - 78, y: CANVAS_H / 2 };
+            const BASE_SIZE = 86;
+            const MAX_FIELD_UNITS_PER_SIDE = 48;
 
-        const leftLabel = document.getElementById('left-county');
-        const rightLabel = document.getElementById('right-county');
-        const battleTitle = document.getElementById('battle-title');
+            // URLパラメータから対戦する2県を取得
+            const urlParams = new URLSearchParams(window.location.search);
+            const leftPref =
+                getPrefectureByCode(urlParams.get('leftCode')) ||
+                getPrefectureByName(urlParams.get('left')) ||
+                getPrefectureByCode('13'); // デフォルト: 東京都
+            const rightPref =
+                getPrefectureByCode(urlParams.get('rightCode')) ||
+                getPrefectureByName(urlParams.get('right')) ||
+                getPrefectureByCode('27'); // デフォルト: 大阪府
 
-        leftLabel.textContent = leftCounty;
-        rightLabel.textContent = rightCounty;
-        battleTitle.textContent = `${leftCounty} VS ${rightCounty}`;
-        document.title = `${leftCounty} VS ${rightCounty} - 県バトルシーン`;
+            const leftColor = urlParams.get('leftColor') || '#ff5555';
+            const rightColor = urlParams.get('rightColor') || '#5555ff';
 
-        if (leftColor) {
-            leftLabel.style.borderColor = leftColor;
-        }
-        if (rightColor) {
-            rightLabel.style.borderColor = rightColor;
-        }
+            // 1部隊あたりの兵士数を最大人口に応じてキリのいい値で決定
+            function chooseUnitScale(maxPopulation) {
+                const candidates = [10000, 20000, 50000, 100000, 150000, 200000];
+                for (let i = 0; i < candidates.length; i++) {
+                    if (maxPopulation / candidates[i] <= 115) {
+                        return candidates[i];
+                    }
+                }
+                return 200000;
+            }
+
+            const unitScale = chooseUnitScale(Math.max(leftPref.population, rightPref.population));
+
+            // DOM要素
+            const canvas = document.getElementById('battle-canvas');
+            const ctx = canvas.getContext('2d');
+            const battleTitle = document.getElementById('battle-title');
+            const leftNameEl = document.getElementById('left-name');
+            const rightNameEl = document.getElementById('right-name');
+            const leftTroopsEl = document.getElementById('left-troops');
+            const rightTroopsEl = document.getElementById('right-troops');
+            const leftSubEl = document.getElementById('left-sub');
+            const rightSubEl = document.getElementById('right-sub');
+            const leftBarEl = document.getElementById('left-bar');
+            const rightBarEl = document.getElementById('right-bar');
+            const ratioLeftEl = document.getElementById('ratio-left');
+            const ratioRightEl = document.getElementById('ratio-right');
+            const unitScaleBadgeEl = document.getElementById('unit-scale-badge');
+            const battleStatusEl = document.getElementById('battle-status');
+            const resultOverlay = document.getElementById('result-overlay');
+            const resultTitle = document.getElementById('result-title');
+            const resultStats = document.getElementById('result-stats');
+            const resultRematchBtn = document.getElementById('result-rematch-btn');
+            const resultConquerBtn = document.getElementById('result-conquer-btn');
+            const pauseBtn = document.getElementById('pause-btn');
+            const restartBtn = document.getElementById('restart-btn');
+            const speedBtns = [
+                { el: document.getElementById('speed-1'), value: 1 },
+                { el: document.getElementById('speed-2'), value: 2 },
+                { el: document.getElementById('speed-4'), value: 4 }
+            ];
+
+            // ヘッダー・初期ラベル設定
+            battleTitle.textContent = leftPref.name + ' VS ' + rightPref.name;
+            document.title = leftPref.name + ' VS ' + rightPref.name + ' - 県バトルシーン';
+            leftNameEl.textContent = leftPref.name;
+            rightNameEl.textContent = rightPref.name;
+            unitScaleBadgeEl.textContent = '1部隊 = ' + formatPopulationShort(unitScale);
+
+            // 画像アセット読み込み
+            const sprites = {
+                castle: new Image(),
+                leftUnit: new Image(),
+                rightUnit: new Image()
+            };
+            sprites.castle.src = 'image/shiro.png';
+            sprites.leftUnit.src = 'image/unit1.png';
+            sprites.rightUnit.src = 'image/unit2.png';
+
+            // バトル状態
+            let state = null;
+            let speedMultiplier = 1;
+            let isPaused = false;
+            let lastTime = 0;
+
+            function createInitialState() {
+                return {
+                    left: {
+                        pref: leftPref,
+                        color: leftColor,
+                        initial: leftPref.population,
+                        reserve: leftPref.population,
+                        spawnTimer: 0,
+                        baseFlash: 0
+                    },
+                    right: {
+                        pref: rightPref,
+                        color: rightColor,
+                        initial: rightPref.population,
+                        reserve: rightPref.population,
+                        spawnTimer: 0,
+                        baseFlash: 0
+                    },
+                    units: [],
+                    effects: [],
+                    elapsed: 0,
+                    finished: false,
+                    winner: null
+                };
+            }
+
+            function spawnUnit(sideKey) {
+                const side = state[sideKey];
+                if (side.reserve <= 0) return false;
+
+                const countOnField = state.units.filter(u => u.side === sideKey).length;
+                if (countOnField >= MAX_FIELD_UNITS_PER_SIDE) return false;
+
+                const troops = Math.min(unitScale, side.reserve);
+                side.reserve -= troops;
+
+                const isLeft = sideKey === 'left';
+                const startX = isLeft ? BASE_LEFT.x + 48 + Math.random() * 24 : BASE_RIGHT.x - 48 - Math.random() * 24;
+                const startY = 48 + Math.random() * (CANVAS_H - 96);
+
+                state.units.push({
+                    side: sideKey,
+                    x: startX,
+                    y: startY,
+                    hp: troops,
+                    maxHp: troops,
+                    speed: 62 + Math.random() * 18,
+                    cooldown: Math.random() * 0.15,
+                    hitFlash: 0
+                });
+                return true;
+            }
+
+            function addHitEffect(x, y, color) {
+                state.effects.push({
+                    type: 'ring',
+                    x: x,
+                    y: y,
+                    radius: 4,
+                    maxRadius: 18,
+                    alpha: 0.9,
+                    color: color
+                });
+                for (let i = 0; i < 4; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const spd = 28 + Math.random() * 55;
+                    state.effects.push({
+                        type: 'spark',
+                        x: x,
+                        y: y,
+                        vx: Math.cos(angle) * spd,
+                        vy: Math.sin(angle) * spd,
+                        alpha: 1,
+                        size: 2 + Math.random() * 2.5,
+                        color: i % 2 === 0 ? '#ffeb3b' : '#ff7043'
+                    });
+                }
+            }
+
+            function addDefeatEffect(x, y, sideKey) {
+                for (let i = 0; i < 7; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const spd = 20 + Math.random() * 50;
+                    state.effects.push({
+                        type: 'spark',
+                        x: x,
+                        y: y,
+                        vx: Math.cos(angle) * spd,
+                        vy: Math.sin(angle) * spd,
+                        alpha: 1,
+                        size: 3 + Math.random() * 3,
+                        color: sideKey === 'left' ? '#ff8a80' : '#82b1ff'
+                    });
+                }
+            }
+
+            function getTotalTroops(sideKey) {
+                let total = state[sideKey].reserve;
+                for (let i = 0; i < state.units.length; i++) {
+                    if (state.units[i].side === sideKey && state.units[i].hp > 0) {
+                        total += state.units[i].hp;
+                    }
+                }
+                return Math.max(0, Math.round(total));
+            }
+
+            function initBattle() {
+                state = createInitialState();
+                isPaused = false;
+                pauseBtn.textContent = '一時停止';
+                pauseBtn.classList.remove('active');
+                resultOverlay.classList.remove('visible');
+                battleStatusEl.textContent = '合戦中！';
+
+                // 開戦時の先鋒隊を城前に出撃（最大10部隊ずつ）
+                for (let i = 0; i < 10; i++) {
+                    spawnUnit('left');
+                    spawnUnit('right');
+                }
+                updateHUD();
+            }
+
+            function updateSimulation(dt) {
+                if (state.finished) return;
+                state.elapsed += dt;
+
+                // 各陣営の出撃処理（待機兵力が多いほど増援が少し速い）
+                ['left', 'right'].forEach(function(sideKey) {
+                    const side = state[sideKey];
+                    if (side.baseFlash > 0) {
+                        side.baseFlash = Math.max(0, side.baseFlash - dt * 3);
+                    }
+                    if (side.reserve > 0) {
+                        side.spawnTimer -= dt;
+                        if (side.spawnTimer <= 0) {
+                            spawnUnit(sideKey);
+                            const ratio = side.reserve / Math.max(1, unitScale);
+                            const interval = ratio > 40 ? 0.14 : ratio > 15 ? 0.2 : 0.28;
+                            side.spawnTimer = interval;
+                        }
+                    }
+                });
+
+                const leftUnits = [];
+                const rightUnits = [];
+                for (let i = 0; i < state.units.length; i++) {
+                    const u = state.units[i];
+                    if (u.hp <= 0) continue;
+                    if (u.side === 'left') leftUnits.push(u);
+                    else rightUnits.push(u);
+                }
+
+                // 各ユニットの移動・戦闘
+                for (let i = 0; i < state.units.length; i++) {
+                    const u = state.units[i];
+                    if (u.hp <= 0) continue;
+
+                    if (u.hitFlash > 0) u.hitFlash = Math.max(0, u.hitFlash - dt * 5);
+                    if (u.cooldown > 0) u.cooldown = Math.max(0, u.cooldown - dt);
+
+                    const enemies = u.side === 'left' ? rightUnits : leftUnits;
+                    const allies = u.side === 'left' ? leftUnits : rightUnits;
+                    const enemyBase = u.side === 'left' ? BASE_RIGHT : BASE_LEFT;
+                    const enemySideKey = u.side === 'left' ? 'right' : 'left';
+
+                    // 最寄りの敵ユニットを探す
+                    let nearestEnemy = null;
+                    let nearestDistSq = Infinity;
+                    for (let j = 0; j < enemies.length; j++) {
+                        const e = enemies[j];
+                        if (e.hp <= 0) continue;
+                        const dx = e.x - u.x;
+                        const dy = e.y - u.y;
+                        const dSq = dx * dx + dy * dy;
+                        if (dSq < nearestDistSq) {
+                            nearestDistSq = dSq;
+                            nearestEnemy = e;
+                        }
+                    }
+
+                    const engageRange = 26;
+                    const seekRangeSq = 320 * 320;
+
+                    if (nearestEnemy && nearestDistSq <= engageRange * engageRange) {
+                        // 近接戦闘！
+                        if (u.cooldown <= 0) {
+                            const variance = 0.85 + Math.random() * 0.30;
+                            const damage = unitScale * 0.36 * variance;
+                            nearestEnemy.hp -= damage;
+                            nearestEnemy.hitFlash = 1;
+                            // 軽くノックバック
+                            const pushDir = u.side === 'left' ? 1 : -1;
+                            nearestEnemy.x = Math.max(95, Math.min(CANVAS_W - 95, nearestEnemy.x + pushDir * 3));
+                            u.cooldown = 0.22 + Math.random() * 0.06;
+
+                            addHitEffect((u.x + nearestEnemy.x) / 2, (u.y + nearestEnemy.y) / 2, u.side === 'left' ? '#ff5252' : '#448aff');
+                            if (nearestEnemy.hp <= 0) {
+                                addDefeatEffect(nearestEnemy.x, nearestEnemy.y, nearestEnemy.side);
+                            }
+                        }
+                    } else {
+                        // 敵の城へ直接攻撃できる距離かチェック
+                        const bdx = enemyBase.x - u.x;
+                        const bdy = enemyBase.y - u.y;
+                        const baseDist = Math.hypot(bdx, bdy);
+                        if (baseDist <= 56 && state[enemySideKey].reserve > 0) {
+                            if (u.cooldown <= 0) {
+                                const siegeDamage = unitScale * 0.45;
+                                state[enemySideKey].reserve = Math.max(0, state[enemySideKey].reserve - siegeDamage);
+                                state[enemySideKey].baseFlash = 1;
+                                u.cooldown = 0.24;
+                                addHitEffect(enemyBase.x + (u.side === 'left' ? -30 : 30), enemyBase.y + (Math.random() * 40 - 20), '#ffd54f');
+                            }
+                        } else {
+                            // 移動ターゲット決定（索敵範囲に敵がいるか敵の控えが尽きたら敵ユニットへ追撃、それ以外は敵城へ前進）
+                            let targetX = enemyBase.x;
+                            let targetY = u.y * 0.75 + enemyBase.y * 0.25;
+                            if (nearestEnemy && (nearestDistSq <= seekRangeSq || state[enemySideKey].reserve <= 0)) {
+                                targetX = nearestEnemy.x;
+                                targetY = nearestEnemy.y;
+                            }
+
+                            let vx = targetX - u.x;
+                            let vy = targetY - u.y;
+                            const len = Math.hypot(vx, vy) || 1;
+                            vx /= len;
+                            vy /= len;
+
+                            // 味方同士の軽い重なり回避
+                            let sepX = 0;
+                            let sepY = 0;
+                            for (let k = 0; k < allies.length; k++) {
+                                const a = allies[k];
+                                if (a === u || a.hp <= 0) continue;
+                                const adx = u.x - a.x;
+                                const ady = u.y - a.y;
+                                const adSq = adx * adx + ady * ady;
+                                if (adSq > 0 && adSq < 26 * 26) {
+                                    const ad = Math.sqrt(adSq);
+                                    sepX += (adx / ad) * (26 - ad) * 0.04;
+                                    sepY += (ady / ad) * (26 - ad) * 0.04;
+                                }
+                            }
+
+                            u.x += (vx * u.speed + sepX * 30) * dt;
+                            u.y += (vy * u.speed + sepY * 30) * dt;
+                            u.x = Math.max(92, Math.min(CANVAS_W - 92, u.x));
+                            u.y = Math.max(28, Math.min(CANVAS_H - 28, u.y));
+                        }
+                    }
+                }
+
+                // 倒れたユニットを除去
+                state.units = state.units.filter(u => u.hp > 0);
+
+                // エフェクト更新
+                for (let i = state.effects.length - 1; i >= 0; i--) {
+                    const ef = state.effects[i];
+                    if (ef.type === 'ring') {
+                        ef.radius += 65 * dt;
+                        ef.alpha -= 3.2 * dt;
+                    } else {
+                        ef.x += ef.vx * dt;
+                        ef.y += ef.vy * dt;
+                        ef.alpha -= 2.4 * dt;
+                    }
+                    if (ef.alpha <= 0) {
+                        state.effects.splice(i, 1);
+                    }
+                }
+
+                // 勝敗判定
+                const leftTotal = getTotalTroops('left');
+                const rightTotal = getTotalTroops('right');
+                if (leftTotal <= 0 || rightTotal <= 0) {
+                    state.finished = true;
+                    if (leftTotal <= 0 && rightTotal <= 0) {
+                        state.winner = 'draw';
+                    } else if (rightTotal <= 0) {
+                        state.winner = 'left';
+                    } else {
+                        state.winner = 'right';
+                    }
+                    showResult();
+                }
+            }
+
+            function showResult() {
+                const leftTotal = getTotalTroops('left');
+                const rightTotal = getTotalTroops('right');
+                const sec = state.elapsed.toFixed(1);
+
+                if (state.winner === 'draw') {
+                    battleStatusEl.textContent = '引き分け！';
+                    resultTitle.textContent = '引き分け！';
+                    resultTitle.style.color = '#555';
+                    resultConquerBtn.style.display = 'none';
+                    resultStats.innerHTML =
+                        '両軍ともに全滅しました。<br>戦闘時間: ' + sec + ' 秒';
+                } else {
+                    const winnerKey = state.winner;
+                    const loserKey = winnerKey === 'left' ? 'right' : 'left';
+                    const winnerPref = state[winnerKey].pref;
+                    const loserPref = state[loserKey].pref;
+                    const remain = winnerKey === 'left' ? leftTotal : rightTotal;
+                    const remainRate = ((remain / winnerPref.population) * 100).toFixed(1);
+                    const defeated = loserPref.population;
+
+                    battleStatusEl.textContent = winnerPref.name + 'の勝利！';
+                    resultTitle.textContent = winnerPref.name + ' の勝利！';
+                    resultTitle.style.color = winnerKey === 'left' ? '#d32f2f' : '#1565c0';
+                    resultConquerBtn.style.display = 'inline-block';
+                    resultConquerBtn.textContent = winnerPref.name + 'の色で' + loserPref.name + 'を塗って戻る';
+
+                    resultStats.innerHTML =
+                        '<strong>勝者:</strong> ' + winnerPref.name + '（残存兵力 ' + formatPopulation(remain) + ' ／ 生存率 ' + remainRate + '%）<br>' +
+                        '<strong>敗者:</strong> ' + loserPref.name + '（初期兵力 ' + formatPopulation(defeated) + '）<br>' +
+                        '<strong>戦闘時間:</strong> ' + sec + ' 秒';
+                }
+
+                resultOverlay.classList.add('visible');
+            }
+
+            function updateHUD() {
+                const leftTotal = getTotalTroops('left');
+                const rightTotal = getTotalTroops('right');
+                const leftField = state.units.filter(u => u.side === 'left').length;
+                const rightField = state.units.filter(u => u.side === 'right').length;
+
+                leftTroopsEl.textContent = formatPopulation(leftTotal);
+                rightTroopsEl.textContent = formatPopulation(rightTotal);
+
+                leftSubEl.textContent = '出撃中: ' + leftField + '部隊 ／ 待機: ' + formatPopulation(state.left.reserve);
+                rightSubEl.textContent = '出撃中: ' + rightField + '部隊 ／ 待機: ' + formatPopulation(state.right.reserve);
+
+                const leftPct = (leftTotal / state.left.initial) * 100;
+                const rightPct = (rightTotal / state.right.initial) * 100;
+                leftBarEl.style.width = Math.max(0, Math.min(100, leftPct)) + '%';
+                rightBarEl.style.width = Math.max(0, Math.min(100, rightPct)) + '%';
+
+                const sum = leftTotal + rightTotal;
+                const ratioL = sum > 0 ? (leftTotal / sum) * 100 : 50;
+                ratioLeftEl.style.width = ratioL + '%';
+                ratioRightEl.style.width = (100 - ratioL) + '%';
+            }
+
+            function drawField() {
+                // 緑の野原ベース（上から見下ろす視点）
+                const grad = ctx.createLinearGradient(0, 0, CANVAS_W, 0);
+                grad.addColorStop(0, '#558b2f');
+                grad.addColorStop(0.18, '#66bb6a');
+                grad.addColorStop(0.5, '#7cb342');
+                grad.addColorStop(0.82, '#66bb6a');
+                grad.addColorStop(1, '#558b2f');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+                // 淡い戦術グリッド
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+                ctx.lineWidth = 1;
+                for (let x = 50; x < CANVAS_W; x += 50) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, CANVAS_H);
+                    ctx.stroke();
+                }
+                for (let y = 50; y < CANVAS_H; y += 50) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(CANVAS_W, y);
+                    ctx.stroke();
+                }
+
+                // 中央戦線ライン
+                ctx.save();
+                ctx.setLineDash([10, 8]);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(CANVAS_W / 2, 16);
+                ctx.lineTo(CANVAS_W / 2, CANVAS_H - 16);
+                ctx.stroke();
+                ctx.restore();
+
+                // 左右の本陣ゾーン円
+                ctx.fillStyle = 'rgba(229, 57, 53, 0.16)';
+                ctx.beginPath();
+                ctx.arc(BASE_LEFT.x, BASE_LEFT.y, 70, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(30, 136, 229, 0.16)';
+                ctx.beginPath();
+                ctx.arc(BASE_RIGHT.x, BASE_RIGHT.y, 70, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            function drawBase(basePos, sideKey) {
+                const side = state[sideKey];
+                const half = BASE_SIZE / 2;
+
+                ctx.save();
+                if (side.baseFlash > 0) {
+                    ctx.shadowColor = '#ffeb3b';
+                    ctx.shadowBlur = 18 * side.baseFlash;
+                }
+                if (sprites.castle.complete && sprites.castle.naturalWidth > 0) {
+                    ctx.drawImage(sprites.castle, basePos.x - half, basePos.y - half, BASE_SIZE, BASE_SIZE);
+                } else {
+                    ctx.fillStyle = sideKey === 'left' ? '#c62828' : '#1565c0';
+                    ctx.fillRect(basePos.x - half, basePos.y - half, BASE_SIZE, BASE_SIZE);
+                }
+                ctx.restore();
+
+                // 県名ラベル
+                const label = side.pref.name;
+                ctx.font = 'bold 15px sans-serif';
+                const textW = ctx.measureText(label).width;
+                const boxW = Math.max(78, textW + 20);
+                const boxH = 26;
+                const boxX = basePos.x - boxW / 2;
+                const boxY = basePos.y - half - 32;
+
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.78)';
+                ctx.strokeStyle = sideKey === 'left' ? '#ff5252' : '#448aff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(boxX, boxY, boxW, boxH, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fff';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(label, basePos.x, boxY + boxH / 2 + 1);
+            }
+
+            function drawUnits() {
+                for (let i = 0; i < state.units.length; i++) {
+                    const u = state.units[i];
+                    const hpRatio = Math.max(0.25, Math.min(1, u.hp / u.maxHp));
+                    const size = 18 + hpRatio * 8;
+                    const half = size / 2;
+                    const sprite = u.side === 'left' ? sprites.leftUnit : sprites.rightUnit;
+
+                    ctx.save();
+                    // 足元の影（トップダウン立体感）
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+                    ctx.beginPath();
+                    ctx.ellipse(u.x, u.y + half - 1, half * 0.85, half * 0.4, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    if (sprite.complete && sprite.naturalWidth > 0) {
+                        ctx.drawImage(sprite, u.x - half, u.y - half, size, size);
+                    } else {
+                        ctx.fillStyle = u.side === 'left' ? '#e53935' : '#1e88e5';
+                        ctx.fillRect(u.x - half, u.y - half, size, size);
+                    }
+
+                    // ヒット時の白フラッシュ
+                    if (u.hitFlash > 0) {
+                        ctx.fillStyle = 'rgba(255, 255, 255, ' + (u.hitFlash * 0.65) + ')';
+                        ctx.fillRect(u.x - half, u.y - half, size, size);
+                    }
+
+                    // ダメージを受けている部隊は小さなHPバーを表示
+                    if (u.hp < u.maxHp) {
+                        const bw = 20;
+                        const bh = 3;
+                        ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+                        ctx.fillRect(u.x - bw / 2, u.y - half - 6, bw, bh);
+                        ctx.fillStyle = u.side === 'left' ? '#ff8a80' : '#82b1ff';
+                        ctx.fillRect(u.x - bw / 2, u.y - half - 6, bw * Math.max(0, u.hp / u.maxHp), bh);
+                    }
+                    ctx.restore();
+                }
+            }
+
+            function drawEffects() {
+                for (let i = 0; i < state.effects.length; i++) {
+                    const ef = state.effects[i];
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, ef.alpha);
+                    if (ef.type === 'ring') {
+                        ctx.strokeStyle = ef.color;
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.arc(ef.x, ef.y, ef.radius, 0, Math.PI * 2);
+                        ctx.stroke();
+                    } else {
+                        ctx.fillStyle = ef.color;
+                        ctx.beginPath();
+                        ctx.arc(ef.x, ef.y, ef.size, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+            }
+
+            function render() {
+                drawField();
+                drawBase(BASE_LEFT, 'left');
+                drawBase(BASE_RIGHT, 'right');
+                drawUnits();
+                drawEffects();
+            }
+
+            function gameLoop(timestamp) {
+                if (!lastTime) lastTime = timestamp;
+                const rawDt = Math.min(0.05, (timestamp - lastTime) / 1000);
+                lastTime = timestamp;
+
+                if (!isPaused && !state.finished) {
+                    const stepDt = rawDt * speedMultiplier;
+                    // 高速再生時も判定が飛ばないように細かくステップ分割
+                    const steps = Math.max(1, Math.ceil(speedMultiplier));
+                    const subDt = stepDt / steps;
+                    for (let s = 0; s < steps; s++) {
+                        updateSimulation(subDt);
+                    }
+                    updateHUD();
+                }
+
+                render();
+                requestAnimationFrame(gameLoop);
+            }
+
+            // コントロールボタン
+            speedBtns.forEach(function(item) {
+                item.el.addEventListener('click', function() {
+                    speedMultiplier = item.value;
+                    speedBtns.forEach(b => b.el.classList.remove('active'));
+                    item.el.classList.add('active');
+                });
+            });
+
+            pauseBtn.addEventListener('click', function() {
+                if (state.finished) return;
+                isPaused = !isPaused;
+                pauseBtn.textContent = isPaused ? '再開' : '一時停止';
+                pauseBtn.classList.toggle('active', isPaused);
+                battleStatusEl.textContent = isPaused ? '一時停止中' : '合戦中！';
+            });
+
+            restartBtn.addEventListener('click', initBattle);
+            resultRematchBtn.addEventListener('click', initBattle);
+
+            // 勝者の色で敗者の県を塗って地図に戻る
+            resultConquerBtn.addEventListener('click', function() {
+                if (!state.winner || state.winner === 'draw') return;
+                const storageKey = 'paintedPrefectures';
+                const saved = localStorage.getItem(storageKey);
+                const paintedData = saved ? JSON.parse(saved) : {};
+                const winnerKey = state.winner;
+                const loserKey = winnerKey === 'left' ? 'right' : 'left';
+                const winnerCode = state[winnerKey].pref.code;
+                const loserCode = state[loserKey].pref.code;
+                const conquerColor = paintedData[winnerCode] || state[winnerKey].color;
+
+                paintedData[winnerCode] = conquerColor;
+                paintedData[loserCode] = conquerColor;
+                localStorage.setItem(storageKey, JSON.stringify(paintedData));
+                window.location.href = 'index.html';
+            });
+
+            // 開始
+            initBattle();
+            requestAnimationFrame(gameLoop);
+        })();
     </script>
 </body>
 </html>

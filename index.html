@@ -74,7 +74,7 @@
         }
 
         .fighter-slot {
-            min-width: 140px;
+            min-width: 170px;
             padding: 8px 14px;
             border-radius: 8px;
             font-weight: bold;
@@ -84,6 +84,29 @@
             color: #888;
             cursor: pointer;
             transition: all 0.2s;
+            line-height: 1.35;
+        }
+
+        .fighter-pop {
+            display: block;
+            font-size: 12px;
+            font-weight: normal;
+            margin-top: 2px;
+            opacity: 0.9;
+        }
+
+        #hover-info {
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 8px;
+            padding: 8px 14px;
+            box-sizing: border-box;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            color: #444;
+            font-size: 14px;
+            text-align: center;
         }
 
         .fighter-slot.filled-left {
@@ -260,6 +283,8 @@
 
         <button id="reset-btn">塗りをリセット</button>
     </div>
+
+    <div id="hover-info">都道府県にマウスを合わせると人口（兵士数）が表示されます</div>
 
     <div id="map-container" class="map-container mode-battle">
         <svg class="geolonia-svg-map" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg">
@@ -473,6 +498,7 @@
         </svg>
         </div>
 
+    <script src="prefectures.js"></script>
     <script>
         // DOMが読み込まれたら実行
         document.addEventListener('DOMContentLoaded', function() {
@@ -480,7 +506,7 @@
             let currentColor = '#ff5555'; // デフォルト色
             const storageKey = 'paintedPrefectures'; // localStorageのキー
 
-            // バトル選択中の都道府県（要素と名前）
+            // バトル選択中の都道府県（要素・名前・人口）
             let selectedLeft = null;
             let selectedRight = null;
 
@@ -494,16 +520,18 @@
             const slotRight = document.getElementById('slot-right');
             const startBattleBtn = document.getElementById('start-battle-btn');
             const clearBattleBtn = document.getElementById('clear-battle-btn');
+            const hoverInfo = document.getElementById('hover-info');
 
-            // 都道府県の正式名称を返すヘルパー
-            function getPrefectureName(prefEl) {
+            // 都道府県情報を取得するヘルパー
+            function getPrefectureInfo(prefEl) {
+                const code = prefEl.getAttribute('data-code');
+                const fromData = getPrefectureByCode(code);
+                if (fromData) {
+                    return fromData;
+                }
                 const titleEl = prefEl.querySelector('title');
-                const rawName = titleEl ? titleEl.textContent.split('/')[0].trim() : '';
-                if (!rawName) return '不明';
-                if (rawName === '北海道') return '北海道';
-                if (rawName === '東京') return '東京都';
-                if (rawName === '大阪' || rawName === '京都') return rawName + '府';
-                return rawName + '県';
+                const rawName = titleEl ? titleEl.textContent.split('/')[0].trim() : '不明';
+                return { code: code, name: rawName, population: 1000000 };
             }
 
             // localStorageから保存されたデータを読み込む関数
@@ -520,7 +548,7 @@
             // バトル選択UIの表示を更新
             function updateBattleUI() {
                 if (selectedLeft) {
-                    slotLeft.textContent = '左: ' + selectedLeft.name;
+                    slotLeft.innerHTML = '左: ' + selectedLeft.name + '<span class="fighter-pop">兵力 ' + formatPopulation(selectedLeft.population) + '</span>';
                     slotLeft.classList.add('filled-left');
                 } else {
                     slotLeft.textContent = '1県目（左）: 未選択';
@@ -528,7 +556,7 @@
                 }
 
                 if (selectedRight) {
-                    slotRight.textContent = '右: ' + selectedRight.name;
+                    slotRight.innerHTML = '右: ' + selectedRight.name + '<span class="fighter-pop">兵力 ' + formatPopulation(selectedRight.population) + '</span>';
                     slotRight.classList.add('filled-right');
                 } else {
                     slotRight.textContent = '2県目（右）: 未選択';
@@ -597,7 +625,9 @@
                 if (!selectedLeft || !selectedRight) return;
                 const params = new URLSearchParams({
                     left: selectedLeft.name,
-                    right: selectedRight.name
+                    right: selectedRight.name,
+                    leftCode: selectedLeft.code,
+                    rightCode: selectedRight.code
                 });
                 const leftColor = paintedData[selectedLeft.code];
                 const rightColor = paintedData[selectedRight.code];
@@ -632,15 +662,31 @@
             // "prefecture" クラスを持つ全ての要素（各都道府県のグループ）を取得
             const prefectures = document.querySelectorAll('.prefecture');
 
-            // 取得した要素それぞれにクリックイベントを設定
+            // 取得した要素それぞれにクリック・ホバーイベントを設定
             prefectures.forEach(function(prefecture) {
-                const code = prefecture.getAttribute('data-code');
-                const name = getPrefectureName(prefecture);
+                const info = getPrefectureInfo(prefecture);
+                const code = info.code;
+                const name = info.name;
+                const population = info.population;
+
+                // ツールチップにも人口を表示
+                const titleEl = prefecture.querySelector('title');
+                if (titleEl) {
+                    titleEl.textContent = name + '（人口: ' + formatPopulation(population) + '）';
+                }
                 
                 // 保存された色があれば適用
                 if (paintedData[code]) {
                     prefecture.setAttribute('fill', paintedData[code]);
                 }
+
+                prefecture.addEventListener('mouseenter', function() {
+                    hoverInfo.textContent = name + ' ／ 兵力（人口）: ' + formatPopulation(population) + '（約' + formatPopulationShort(population) + '）';
+                });
+
+                prefecture.addEventListener('mouseleave', function() {
+                    hoverInfo.textContent = '都道府県にマウスを合わせると人口（兵士数）が表示されます';
+                });
 
                 prefecture.addEventListener('click', function() {
                     if (currentMode === 'battle') {
@@ -658,12 +704,12 @@
 
                         // 左が未選択なら左へ、左が選択済みなら右へ（両方埋まっていたら右を入れ替え）
                         if (!selectedLeft) {
-                            selectedLeft = { code: code, name: name, el: this };
+                            selectedLeft = { code: code, name: name, population: population, el: this };
                             this.classList.add('battle-left');
                             this.parentNode.appendChild(this);
                         } else {
                             clearRightSelection();
-                            selectedRight = { code: code, name: name, el: this };
+                            selectedRight = { code: code, name: name, population: population, el: this };
                             this.classList.add('battle-right');
                             this.parentNode.appendChild(this);
                         }
