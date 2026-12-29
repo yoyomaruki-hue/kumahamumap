@@ -235,7 +235,7 @@
             fill: #cccccc !important;
         }
 
-        /* バトル選択中の都道府県ハイライト（バトル選択モード時のみ表示） */
+        /* バトル選択中の都道府県ハイライト（フリーバトル時） */
         .map-container.mode-battle .prefecture.battle-left {
             stroke: #d32f2f !important;
             stroke-width: 3.5 !important;
@@ -246,6 +246,279 @@
             stroke: #1976d2 !important;
             stroke-width: 3.5 !important;
             fill: #82b1ff !important;
+        }
+
+        /* 天下統一モードのハイライト */
+        .map-container.mode-conquest .prefecture.conquest-player {
+            stroke: #7f0000 !important;
+            stroke-width: 2.6 !important;
+        }
+
+        .map-container.mode-conquest .prefecture.conquest-candidate {
+            stroke: #d32f2f !important;
+            stroke-width: 3.5 !important;
+            fill: #ff8a80 !important;
+        }
+
+        .map-container.mode-conquest .prefecture.conquest-attackable {
+            stroke: #ff9800 !important;
+            stroke-width: 3 !important;
+        }
+
+        .map-container.mode-conquest .prefecture.conquest-target {
+            stroke: #0d47a1 !important;
+            stroke-width: 3.8 !important;
+            fill: #64b5f6 !important;
+        }
+
+        .map-container.mode-conquest .prefecture.conquest-far {
+            opacity: 0.72;
+            cursor: not-allowed;
+        }
+
+        /* 天下統一パネル */
+        #conquest-panel {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .conquest-card {
+            background-color: #fff;
+            border: 2px solid #d32f2f;
+            border-radius: 10px;
+            padding: 14px 18px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            box-sizing: border-box;
+        }
+
+        .conquest-top-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .conquest-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .conquest-badge {
+            padding: 3px 10px;
+            border-radius: 999px;
+            background-color: #ffebee;
+            color: #b71c1c;
+            border: 1px solid #ef9a9a;
+            font-size: 13px;
+        }
+
+        .conquest-badge.turn {
+            background-color: #fff8e1;
+            color: #e65100;
+            border-color: #ffcc80;
+        }
+
+        .conquest-badge.remain {
+            background-color: #e8f5e9;
+            color: #1b5e20;
+            border-color: #a5d6a7;
+        }
+
+        .conquest-action-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .conquest-btn-primary {
+            padding: 10px 22px;
+            font-size: 15px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #d32f2f, #f57c00);
+            color: #fff;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        .conquest-btn-primary:hover:not(:disabled) {
+            transform: translateY(-1px);
+            opacity: 0.94;
+        }
+
+        .conquest-btn-primary:disabled {
+            background: #ccc;
+            color: #777;
+            cursor: not-allowed;
+        }
+
+        .conquest-btn-sub {
+            padding: 9px 14px;
+            font-size: 13px;
+            font-weight: bold;
+            border: 1px solid #999;
+            border-radius: 8px;
+            background-color: #f5f5f5;
+            color: #333;
+            cursor: pointer;
+        }
+
+        .conquest-btn-sub:hover {
+            background-color: #e5e5e5;
+        }
+
+        .conquest-btn-danger {
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: bold;
+            border: 1px solid #d32f2f;
+            border-radius: 6px;
+            background-color: #fff5f5;
+            color: #c62828;
+            cursor: pointer;
+        }
+
+        .conquest-btn-danger:hover {
+            background-color: #ffebee;
+        }
+
+        .conquest-banner {
+            text-align: center;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .conquest-banner.victory {
+            background-color: #fff8e1;
+            border: 2px solid #fbc02d;
+            color: #e65100;
+            font-size: 18px;
+        }
+
+        .conquest-banner.defeat {
+            background-color: #ffebee;
+            border: 2px solid #ef5350;
+            color: #b71c1c;
+            font-size: 17px;
+        }
+
+        .conquest-notice {
+            margin-top: 8px;
+            font-size: 13px;
+            color: #d84315;
+            font-weight: bold;
+            text-align: center;
+            min-height: 18px;
+        }
+
+        .conquest-legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            font-size: 12px;
+            color: #555;
+            margin-top: 8px;
+        }
+
+        .legend-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .legend-swatch {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+        }
+
+        /* 天下統一 戦況ボード（ランキング＋ログ） */
+        #conquest-board {
+            width: 100%;
+            max-width: 800px;
+            display: grid;
+            grid-template-columns: 1fr 1.35fr;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .board-box {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 12px 14px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        }
+
+        .board-box h3 {
+            margin: 0 0 8px;
+            font-size: 15px;
+            color: #333;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 6px;
+        }
+
+        .rank-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            font-size: 13px;
+        }
+
+        .rank-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 6px;
+            border-radius: 5px;
+            margin-bottom: 3px;
+        }
+
+        .rank-item.is-player {
+            background-color: #ffebee;
+            font-weight: bold;
+            color: #b71c1c;
+        }
+
+        .log-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: 175px;
+            overflow-y: auto;
+            font-size: 12.5px;
+            line-height: 1.55;
+            color: #333;
+        }
+
+        .log-list li {
+            padding: 3px 0;
+            border-bottom: 1px dashed #eee;
+        }
+
+        @media (max-width: 680px) {
+            #conquest-board {
+                grid-template-columns: 1fr;
+            }
         }
         
         /* 境界線などはクリックに反応させない */
@@ -300,11 +573,54 @@
     <p id="mode-description" class="description">戦わせる2つの勢力（都道府県）を選んで「戦闘開始！」を押してください。バトル画面で陣形を選べ、相性有利なら少ない人口でも逆転勝利できます。</p>
 
     <div class="mode-switch">
-        <button id="mode-battle-btn" class="mode-btn active" type="button">バトル選択モード</button>
+        <button id="mode-conquest-btn" class="mode-btn active" type="button">天下統一モード</button>
+        <button id="mode-battle-btn" class="mode-btn" type="button">フリーバトル</button>
         <button id="mode-paint-btn" class="mode-btn" type="button">色塗りモード</button>
     </div>
 
-    <div id="battle-panel">
+    <!-- 天下統一モードパネル -->
+    <div id="conquest-panel">
+        <!-- 開始前：自国選択 -->
+        <div id="conquest-pick-card" class="conquest-card">
+            <div class="conquest-action-row">
+                <div id="conquest-pick-slot" class="fighter-slot">担当する都道府県を地図から選択</div>
+                <button id="start-conquest-btn" class="conquest-btn-primary" type="button" disabled>この県で天下統一を開始！</button>
+            </div>
+            <div id="conquest-pick-adj" class="conquest-notice" style="color:#555; font-weight:normal;">選んだ都道府県以外はコンピューターが担当し、隣接する都道府県同士で戦います（北海道↔青森、沖縄↔鹿児島）。</div>
+        </div>
+
+        <!-- プレイ中・決着後 -->
+        <div id="conquest-play-card" class="conquest-card" style="display:none;">
+            <div class="conquest-top-row">
+                <div class="conquest-badges">
+                    <span id="conquest-turn-badge" class="conquest-badge turn">第1ターン</span>
+                    <span id="conquest-player-badge" class="conquest-badge">自国: -</span>
+                    <span id="conquest-remain-badge" class="conquest-badge remain">残存勢力: 47 / 47</span>
+                </div>
+                <button id="conquest-reset-btn" class="conquest-btn-danger" type="button">最初からやり直す</button>
+            </div>
+
+            <div id="conquest-end-banner" class="conquest-banner" style="display:none;"></div>
+
+            <div id="conquest-controls-row" class="conquest-action-row">
+                <div id="conquest-slot-player" class="fighter-slot filled-left" style="cursor:default;">自国</div>
+                <span class="vs-badge">VS</span>
+                <div id="conquest-slot-target" class="fighter-slot" title="クリックで選択解除">隣接する敵勢力を選択</div>
+                <button id="conquest-attack-btn" class="conquest-btn-primary" type="button" disabled>出陣する！</button>
+                <button id="conquest-wait-btn" class="conquest-btn-sub" type="button" title="自国は動かずCPU勢力同士の合戦を1ターン進めます">待機（1ターン進める）</button>
+            </div>
+
+            <div id="conquest-notice" class="conquest-notice"></div>
+
+            <div class="conquest-legend">
+                <span class="legend-chip"><span class="legend-swatch" style="background:#e53935; border:2px solid #7f0000;"></span>自国領土</span>
+                <span class="legend-chip"><span class="legend-swatch" style="background:#fff; border:2px solid #ff9800;"></span>隣接（侵攻可能）</span>
+                <span class="legend-chip"><span class="legend-swatch" style="background:#64b5f6; border:2px solid #0d47a1;"></span>選択中の侵攻先</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="battle-panel" style="display:none;">
         <div id="slot-left" class="fighter-slot" title="クリックで選択解除">1県目（左）: 未選択</div>
         <span class="vs-badge">VS</span>
         <div id="slot-right" class="fighter-slot" title="クリックで選択解除">2県目（右）: 未選択</div>
@@ -312,7 +628,7 @@
         <button id="clear-battle-btn" type="button">クリア</button>
     </div>
 
-    <div id="territory-status-bar" class="territory-status-bar">
+    <div id="territory-status-bar" class="territory-status-bar" style="display:none;">
         <span id="faction-count-info">残存勢力: 47 / 47</span>
         <button id="reset-territory-btn" type="button">併合・領土をリセット</button>
     </div>
@@ -332,7 +648,7 @@
 
     <div id="hover-info">都道府県にマウスを合わせると人口（兵士数）が表示されます</div>
 
-    <div id="map-container" class="map-container mode-battle">
+    <div id="map-container" class="map-container mode-conquest">
         <svg class="geolonia-svg-map" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg">
           <title>Japanese Prefectures</title>
           <desc>Created by Geolonia (https://geolonia.com/).</desc>
@@ -544,33 +860,79 @@
         </svg>
         </div>
 
+    <!-- 天下統一 戦況ボード -->
+    <div id="conquest-board" style="display:none;">
+        <div class="board-box">
+            <h3>全国勢力ランキング（TOP 6）</h3>
+            <ul id="conquest-rank-list" class="rank-list"></ul>
+        </div>
+        <div class="board-box">
+            <h3>全国戦況ニュース</h3>
+            <ul id="conquest-log-list" class="log-list"></ul>
+        </div>
+    </div>
+
     <script src="prefectures.js"></script>
     <script>
         // DOMが読み込まれたら実行
         document.addEventListener('DOMContentLoaded', function() {
-            let currentMode = 'battle'; // 'battle' | 'paint'
-            let currentColor = '#ff5555'; // デフォルト色
+            const urlParams = new URLSearchParams(window.location.search);
+            const initialModeParam = urlParams.get('mode');
+            let currentMode = initialModeParam === 'free' ? 'battle' : initialModeParam === 'paint' ? 'paint' : 'conquest';
+
+            let currentColor = '#ff5555'; // 色塗りモードのデフォルト色
             let ownersData = loadOwners();
             let paintedData = loadPaintedColors();
 
-            // バトル選択中の勢力（代表コード・勢力情報）
+            // フリーバトル選択中の勢力
             let selectedLeft = null;
             let selectedRight = null;
 
+            // 天下統一モードの状態
+            let conquestState = loadConquestState();
+            let candidatePlayerCode = null;
+            let selectedConquestTarget = null; // 攻撃先勢力情報
+
+            // DOM要素（モード切替）
+            const modeConquestBtn = document.getElementById('mode-conquest-btn');
             const modeBattleBtn = document.getElementById('mode-battle-btn');
             const modePaintBtn = document.getElementById('mode-paint-btn');
             const modeDescription = document.getElementById('mode-description');
+            const mapContainer = document.getElementById('map-container');
+            const hoverInfo = document.getElementById('hover-info');
+
+            // DOM要素（天下統一）
+            const conquestPanel = document.getElementById('conquest-panel');
+            const conquestPickCard = document.getElementById('conquest-pick-card');
+            const conquestPickSlot = document.getElementById('conquest-pick-slot');
+            const conquestPickAdj = document.getElementById('conquest-pick-adj');
+            const startConquestBtn = document.getElementById('start-conquest-btn');
+            const conquestPlayCard = document.getElementById('conquest-play-card');
+            const conquestTurnBadge = document.getElementById('conquest-turn-badge');
+            const conquestPlayerBadge = document.getElementById('conquest-player-badge');
+            const conquestRemainBadge = document.getElementById('conquest-remain-badge');
+            const conquestResetBtn = document.getElementById('conquest-reset-btn');
+            const conquestEndBanner = document.getElementById('conquest-end-banner');
+            const conquestControlsRow = document.getElementById('conquest-controls-row');
+            const conquestSlotPlayer = document.getElementById('conquest-slot-player');
+            const conquestSlotTarget = document.getElementById('conquest-slot-target');
+            const conquestAttackBtn = document.getElementById('conquest-attack-btn');
+            const conquestWaitBtn = document.getElementById('conquest-wait-btn');
+            const conquestNotice = document.getElementById('conquest-notice');
+            const conquestBoard = document.getElementById('conquest-board');
+            const conquestRankList = document.getElementById('conquest-rank-list');
+            const conquestLogList = document.getElementById('conquest-log-list');
+
+            // DOM要素（フリーバトル・色塗り）
             const battlePanel = document.getElementById('battle-panel');
             const territoryStatusBar = document.getElementById('territory-status-bar');
             const factionCountInfo = document.getElementById('faction-count-info');
             const resetTerritoryBtn = document.getElementById('reset-territory-btn');
             const paintPanel = document.getElementById('paint-panel');
-            const mapContainer = document.getElementById('map-container');
             const slotLeft = document.getElementById('slot-left');
             const slotRight = document.getElementById('slot-right');
             const startBattleBtn = document.getElementById('start-battle-btn');
             const clearBattleBtn = document.getElementById('clear-battle-btn');
-            const hoverInfo = document.getElementById('hover-info');
 
             const prefectures = document.querySelectorAll('.prefecture');
             const prefElByCode = {};
@@ -578,7 +940,6 @@
                 prefElByCode[el.getAttribute('data-code')] = el;
             });
 
-            // 勢力名表示（複数地域を支配している場合は地域数を付与）
             function formatFactionLabel(faction) {
                 if (faction.territoryCount > 1) {
                     return faction.name + '（' + faction.territoryCount + '地域）';
@@ -586,8 +947,209 @@
                 return faction.name;
             }
 
-            // 地図上の色・ツールチップ・残存勢力数を現在のデータに合わせて更新
-            function refreshMapVisuals() {
+            // すべてのSVGハイライトクラスを除去
+            function clearAllMapClasses() {
+                prefectures.forEach(function(el) {
+                    el.classList.remove(
+                        'battle-left', 'battle-right',
+                        'conquest-player', 'conquest-candidate',
+                        'conquest-attackable', 'conquest-target', 'conquest-far'
+                    );
+                });
+            }
+
+            // --- 天下統一モードの描画・更新 ---
+            function refreshConquestUI() {
+                clearAllMapClasses();
+                conquestNotice.textContent = '';
+
+                if (!conquestState) {
+                    // 自国選択フェーズ
+                    conquestPickCard.style.display = 'block';
+                    conquestPlayCard.style.display = 'none';
+                    conquestBoard.style.display = 'none';
+
+                    prefectures.forEach(function(el) {
+                        const code = el.getAttribute('data-code');
+                        const pref = getPrefectureByCode(code);
+                        el.setAttribute('fill', '#EEEEEE');
+                        const titleEl = el.querySelector('title');
+                        if (titleEl && pref) {
+                            const adjNames = getAdjacentPrefectureCodes(code)
+                                .map(c => getPrefectureByCode(c).name)
+                                .join('・');
+                            titleEl.textContent = pref.name + '（兵力: ' + formatPopulation(pref.population) + ' ／ 隣接: ' + adjNames + '）';
+                        }
+                    });
+
+                    if (candidatePlayerCode) {
+                        const pref = getPrefectureByCode(candidatePlayerCode);
+                        const adjCodes = getAdjacentPrefectureCodes(candidatePlayerCode);
+                        const adjNames = adjCodes.map(c => getPrefectureByCode(c).name).join('・');
+
+                        conquestPickSlot.innerHTML = '自国候補: ' + pref.name + '<span class="fighter-pop">初期兵力 ' + formatPopulation(pref.population) + '</span>';
+                        conquestPickSlot.classList.add('filled-left');
+                        conquestPickAdj.textContent = '隣接する初戦候補: ' + adjNames;
+                        startConquestBtn.disabled = false;
+
+                        adjCodes.forEach(function(ac) {
+                            if (prefElByCode[ac]) {
+                                prefElByCode[ac].classList.add('conquest-attackable');
+                                prefElByCode[ac].parentNode.appendChild(prefElByCode[ac]);
+                            }
+                        });
+                        if (prefElByCode[candidatePlayerCode]) {
+                            prefElByCode[candidatePlayerCode].classList.add('conquest-candidate');
+                            prefElByCode[candidatePlayerCode].parentNode.appendChild(prefElByCode[candidatePlayerCode]);
+                        }
+                    } else {
+                        conquestPickSlot.textContent = '担当する都道府県を地図から選択';
+                        conquestPickSlot.classList.remove('filled-left');
+                        conquestPickAdj.textContent = '選んだ都道府県以外はコンピューターが担当し、隣接する都道府県同士で戦います（北海道↔青森、沖縄↔鹿児島）。';
+                        startConquestBtn.disabled = true;
+                    }
+                    return;
+                }
+
+                // プレイ中・決着後フェーズ
+                conquestPickCard.style.display = 'none';
+                conquestPlayCard.style.display = 'block';
+                conquestBoard.style.display = 'grid';
+
+                const owners = conquestState.owners;
+                const colors = conquestState.colors || {};
+                const playerRoot = getOwnerCode(conquestState.playerCode, owners);
+                const playerStillAlive = (playerRoot === conquestState.playerCode);
+                const activeCodes = getActiveFactionCodes(owners);
+                const playerFaction = getFactionInfo(conquestState.playerCode, owners);
+
+                // 勝利・敗北状態の同期チェック
+                if (conquestState.status === 'playing') {
+                    if (playerStillAlive && activeCodes.length === 1) {
+                        conquestState.status = 'victory';
+                        saveConquestState(conquestState);
+                    } else if (!playerStillAlive) {
+                        conquestState.status = 'defeat';
+                        saveConquestState(conquestState);
+                    }
+                }
+
+                const attackableFactionCodes = (conquestState.status === 'playing')
+                    ? getAdjacentFactionCodes(conquestState.playerCode, owners)
+                    : [];
+                const attackableSet = {};
+                attackableFactionCodes.forEach(function(fc) { attackableSet[fc] = true; });
+
+                // 選択中の攻撃先が無効になっていたら解除
+                if (selectedConquestTarget && !attackableSet[selectedConquestTarget.ownerCode]) {
+                    selectedConquestTarget = null;
+                }
+
+                // バッジ更新
+                conquestTurnBadge.textContent = '第' + conquestState.turn + 'ターン';
+                conquestPlayerBadge.textContent = '自国: ' + formatFactionLabel(playerFaction) + '（' + formatPopulationShort(playerFaction.population) + '）';
+                conquestRemainBadge.textContent = '残存勢力: ' + activeCodes.length + ' / 47';
+
+                // 勝敗バナー
+                if (conquestState.status === 'victory') {
+                    conquestEndBanner.style.display = 'block';
+                    conquestEndBanner.className = 'conquest-banner victory';
+                    conquestEndBanner.textContent = '天下統一達成！！ ' + playerFaction.name + ' が全47都道府県（' + formatPopulation(playerFaction.population) + '）を統一しました！（' + conquestState.turn + 'ターン）';
+                    conquestControlsRow.style.display = 'none';
+                } else if (conquestState.status === 'defeat') {
+                    const conqueror = getFactionInfo(conquestState.playerCode, owners);
+                    conquestEndBanner.style.display = 'block';
+                    conquestEndBanner.className = 'conquest-banner defeat';
+                    conquestEndBanner.textContent = '敗北… ' + getPrefectureByCode(conquestState.playerCode).name + ' は ' + conqueror.name + ' に併合されました（第' + conquestState.turn + 'ターン）';
+                    conquestControlsRow.style.display = 'none';
+                } else {
+                    conquestEndBanner.style.display = 'none';
+                    conquestControlsRow.style.display = 'flex';
+                    conquestSlotPlayer.innerHTML = '自国: ' + formatFactionLabel(playerFaction) + '<span class="fighter-pop">総兵力 ' + formatPopulation(playerFaction.population) + '</span>';
+
+                    if (selectedConquestTarget) {
+                        conquestSlotTarget.innerHTML = '侵攻先: ' + formatFactionLabel(selectedConquestTarget) + '<span class="fighter-pop">敵兵力 ' + formatPopulation(selectedConquestTarget.population) + '</span>';
+                        conquestSlotTarget.classList.add('filled-right');
+                        conquestAttackBtn.disabled = false;
+                    } else {
+                        conquestSlotTarget.textContent = 'オレンジ枠の隣接敵を選択';
+                        conquestSlotTarget.classList.remove('filled-right');
+                        conquestAttackBtn.disabled = true;
+                    }
+                }
+
+                // 地図塗り・ハイライト
+                prefectures.forEach(function(el) {
+                    const code = el.getAttribute('data-code');
+                    const pref = getPrefectureByCode(code);
+                    const faction = getFactionInfo(code, owners);
+
+                    el.setAttribute('fill', colors[code] || '#EEEEEE');
+
+                    const titleEl = el.querySelector('title');
+                    if (titleEl && pref) {
+                        const isMine = (faction.ownerCode === conquestState.playerCode && playerStillAlive);
+                        const canAttack = !!attackableSet[faction.ownerCode];
+                        const statusTag = isMine ? '【自国】' : canAttack ? '【隣接・侵攻可能】' : '【CPU勢力】';
+                        const belongText = faction.ownerCode !== code ? faction.name + '領 ／ ' : '';
+                        titleEl.textContent = statusTag + ' ' + pref.name + '（' + belongText + '総兵力: ' + formatPopulation(faction.population) + '）';
+                    }
+
+                    if (faction.ownerCode === conquestState.playerCode && playerStillAlive) {
+                        el.classList.add('conquest-player');
+                    } else if (attackableSet[faction.ownerCode]) {
+                        el.classList.add('conquest-attackable');
+                    } else if (conquestState.status === 'playing') {
+                        el.classList.add('conquest-far');
+                    }
+                });
+
+                // 枠線が隠れないように重ね順を調整（隣接敵→自国→選択ターゲットの順で手前へ）
+                prefectures.forEach(function(el) {
+                    if (el.classList.contains('conquest-attackable')) el.parentNode.appendChild(el);
+                });
+                prefectures.forEach(function(el) {
+                    if (el.classList.contains('conquest-player')) el.parentNode.appendChild(el);
+                });
+                if (selectedConquestTarget) {
+                    selectedConquestTarget.ownedCodes.forEach(function(c) {
+                        const el = prefElByCode[c];
+                        if (el) {
+                            el.classList.add('conquest-target');
+                            el.parentNode.appendChild(el);
+                        }
+                    });
+                }
+
+                // 勢力ランキング TOP 6
+                const ranked = activeCodes
+                    .map(fc => getFactionInfo(fc, owners))
+                    .sort((a, b) => b.population - a.population);
+                conquestRankList.innerHTML = '';
+                ranked.slice(0, 6).forEach(function(f, idx) {
+                    const li = document.createElement('li');
+                    const isPlayer = playerStillAlive && f.ownerCode === conquestState.playerCode;
+                    li.className = 'rank-item' + (isPlayer ? ' is-player' : '');
+                    const crown = idx === 0 ? '1位 ' : (idx + 1) + '位 ';
+                    const tag = isPlayer ? '【自国】' : '';
+                    li.innerHTML =
+                        '<span>' + crown + tag + formatFactionLabel(f) + '</span>' +
+                        '<span>' + formatPopulationShort(f.population) + '</span>';
+                    conquestRankList.appendChild(li);
+                });
+
+                // 戦況ログ
+                conquestLogList.innerHTML = '';
+                (conquestState.logs || []).forEach(function(line) {
+                    const li = document.createElement('li');
+                    li.textContent = line;
+                    conquestLogList.appendChild(li);
+                });
+            }
+
+            // --- フリーバトル／色塗りモードの描画・更新 ---
+            function refreshFreeMapVisuals() {
+                clearAllMapClasses();
                 prefectures.forEach(function(prefecture) {
                     const code = prefecture.getAttribute('data-code');
                     const pref = getPrefectureByCode(code);
@@ -614,15 +1176,18 @@
                 const activeFactions = getActiveFactionCodes(ownersData);
                 if (activeFactions.length === 1) {
                     const champ = getFactionInfo(activeFactions[0], ownersData);
-                    factionCountInfo.textContent = '🎉 ' + champ.name + ' が全国統一を達成！（総人口 ' + formatPopulation(champ.population) + '）';
+                    factionCountInfo.textContent = champ.name + ' が全国統一を達成！（総人口 ' + formatPopulation(champ.population) + '）';
                     factionCountInfo.classList.add('unified');
                 } else {
                     factionCountInfo.textContent = '残存勢力: ' + activeFactions.length + ' / 47（勝った県が負けた県の人口を併合します）';
                     factionCountInfo.classList.remove('unified');
                 }
+
+                if (currentMode === 'battle') {
+                    applyBattleHighlights();
+                }
             }
 
-            // バトル選択ハイライトを全県に反映
             function applyBattleHighlights() {
                 prefectures.forEach(function(el) {
                     el.classList.remove('battle-left', 'battle-right');
@@ -647,7 +1212,6 @@
                 }
             }
 
-            // バトル選択UIの表示を更新
             function updateBattleUI() {
                 if (selectedLeft) {
                     slotLeft.innerHTML = '左: ' + formatFactionLabel(selectedLeft) + '<span class="fighter-pop">総兵力 ' + formatPopulation(selectedLeft.population) + '</span>';
@@ -669,72 +1233,124 @@
                 startBattleBtn.disabled = !(selectedLeft && selectedRight);
             }
 
-            function clearLeftSelection() {
-                selectedLeft = null;
-            }
-
-            function clearRightSelection() {
-                selectedRight = null;
-            }
-
             function clearBattleSelection() {
-                clearLeftSelection();
-                clearRightSelection();
+                selectedLeft = null;
+                selectedRight = null;
                 updateBattleUI();
             }
 
             // モード切替
             function setMode(mode) {
                 currentMode = mode;
-                if (mode === 'battle') {
-                    modeBattleBtn.classList.add('active');
-                    modePaintBtn.classList.remove('active');
-                    battlePanel.style.display = 'flex';
-                    territoryStatusBar.style.display = 'flex';
-                    paintPanel.style.display = 'none';
+                modeConquestBtn.classList.toggle('active', mode === 'conquest');
+                modeBattleBtn.classList.toggle('active', mode === 'battle');
+                modePaintBtn.classList.toggle('active', mode === 'paint');
+
+                conquestPanel.style.display = mode === 'conquest' ? 'flex' : 'none';
+                battlePanel.style.display = mode === 'battle' ? 'flex' : 'none';
+                territoryStatusBar.style.display = mode === 'battle' ? 'flex' : 'none';
+                paintPanel.style.display = mode === 'paint' ? 'flex' : 'none';
+
+                mapContainer.classList.remove('mode-conquest', 'mode-battle');
+                if (mode === 'conquest') {
+                    mapContainer.classList.add('mode-conquest');
+                    modeDescription.textContent = '最初に選んだ都道府県を操作し、隣接するCPU勢力を倒して全47都道府県の天下統一を目指しましょう！（北海道↔青森、沖縄↔鹿児島）';
+                    refreshConquestUI();
+                } else if (mode === 'battle') {
                     mapContainer.classList.add('mode-battle');
-                    modeDescription.textContent = '戦わせる2つの勢力（都道府県）を選んで「戦闘開始！」を押してください。バトル画面で陣形を選べ、相性有利なら少ない人口でも逆転勝利できます。';
+                    conquestBoard.style.display = 'none';
+                    modeDescription.textContent = '戦わせる2つの勢力（都道府県）を自由に選んで「戦闘開始！」を押してください。';
+                    refreshFreeMapVisuals();
                 } else {
-                    modePaintBtn.classList.add('active');
-                    modeBattleBtn.classList.remove('active');
-                    battlePanel.style.display = 'none';
-                    territoryStatusBar.style.display = 'none';
-                    paintPanel.style.display = 'flex';
-                    mapContainer.classList.remove('mode-battle');
+                    conquestBoard.style.display = 'none';
                     modeDescription.textContent = '色を選択してから都道府県をクリックするとその色で塗られます。もう一度クリックすると元に戻ります。';
+                    refreshFreeMapVisuals();
                 }
             }
 
+            modeConquestBtn.addEventListener('click', function() { setMode('conquest'); });
             modeBattleBtn.addEventListener('click', function() { setMode('battle'); });
             modePaintBtn.addEventListener('click', function() { setMode('paint'); });
 
-            // スロットクリックで個別に選択解除
+            // 天下統一：開始・攻撃・待機・リセット
+            startConquestBtn.addEventListener('click', function() {
+                if (!candidatePlayerCode) return;
+                conquestState = startNewConquest(candidatePlayerCode);
+                candidatePlayerCode = null;
+                selectedConquestTarget = null;
+                refreshConquestUI();
+            });
+
+            conquestSlotTarget.addEventListener('click', function() {
+                selectedConquestTarget = null;
+                refreshConquestUI();
+            });
+
+            conquestAttackBtn.addEventListener('click', function() {
+                if (!conquestState || conquestState.status !== 'playing' || !selectedConquestTarget) return;
+                const playerFaction = getFactionInfo(conquestState.playerCode, conquestState.owners);
+                const params = new URLSearchParams({
+                    mode: 'conquest',
+                    left: playerFaction.name,
+                    right: selectedConquestTarget.name,
+                    leftCode: playerFaction.ownerCode,
+                    rightCode: selectedConquestTarget.ownerCode
+                });
+                window.location.href = 'battle.html?' + params.toString();
+            });
+
+            conquestWaitBtn.addEventListener('click', function() {
+                if (!conquestState || conquestState.status !== 'playing') return;
+                const cpuLogs = runCpuBattlesForTurn(conquestState);
+                if (cpuLogs.length === 0) {
+                    conquestState.logs.unshift('第' + conquestState.turn + 'ターン：自国は待機。各地に大きな動きはありませんでした。');
+                }
+                conquestState.turn += 1;
+                saveConquestState(conquestState);
+                selectedConquestTarget = null;
+                refreshConquestUI();
+                conquestNotice.textContent = cpuLogs.length > 0
+                    ? '待機しました。他地域で ' + cpuLogs.length + ' 件のCPU合戦が発生しました！'
+                    : '待機して1ターン進めました。';
+            });
+
+            conquestResetBtn.addEventListener('click', function() {
+                if (!window.confirm('天下統一モードの進行をリセットして、最初から都道府県を選び直しますか？')) {
+                    return;
+                }
+                clearConquestState();
+                conquestState = null;
+                candidatePlayerCode = null;
+                selectedConquestTarget = null;
+                refreshConquestUI();
+            });
+
+            // フリーバトル：スロット解除・クリア・リセット・戦闘開始
             slotLeft.addEventListener('click', function() {
-                clearLeftSelection();
+                selectedLeft = null;
                 updateBattleUI();
             });
             slotRight.addEventListener('click', function() {
-                clearRightSelection();
+                selectedRight = null;
                 updateBattleUI();
             });
             clearBattleBtn.addEventListener('click', clearBattleSelection);
 
-            // 併合・領土をすべて初期状態にリセット
             resetTerritoryBtn.addEventListener('click', function() {
-                if (!window.confirm('すべての併合状態と地図の塗りを初期状態（47都道府県）に戻しますか？')) {
+                if (!window.confirm('フリーバトルの併合状態と地図の塗りを初期状態（47都道府県）に戻しますか？')) {
                     return;
                 }
                 resetAllTerritories();
                 ownersData = loadOwners();
                 paintedData = loadPaintedColors();
                 clearBattleSelection();
-                refreshMapVisuals();
+                refreshFreeMapVisuals();
             });
 
-            // 戦闘開始ボタンで battle.html へ遷移
             startBattleBtn.addEventListener('click', function() {
                 if (!selectedLeft || !selectedRight) return;
                 const params = new URLSearchParams({
+                    mode: 'free',
                     left: selectedLeft.name,
                     right: selectedRight.name,
                     leftCode: selectedLeft.ownerCode,
@@ -748,10 +1364,8 @@
                 window.location.href = 'battle.html?' + params.toString();
             });
 
-            // パレットのボタンを取得
+            // 色塗りパレット
             const colorBtns = document.querySelectorAll('.color-btn');
-
-            // 各色ボタンにクリックイベントを設定
             colorBtns.forEach(function(btn) {
                 btn.style.backgroundColor = btn.dataset.color;
                 btn.addEventListener('click', function() {
@@ -760,17 +1374,36 @@
                     this.classList.add('selected');
                 });
             });
-
-            // デフォルトで最初のボタンを選択
             colorBtns[0].classList.add('selected');
 
-            // 各都道府県にホバー・クリックイベントを設定
+            // 各都道府県のホバー・クリック
             prefectures.forEach(function(prefecture) {
                 const code = prefecture.getAttribute('data-code');
                 const pref = getPrefectureByCode(code);
 
                 prefecture.addEventListener('mouseenter', function() {
                     if (!pref) return;
+
+                    if (currentMode === 'conquest') {
+                        if (!conquestState) {
+                            const adjNames = getAdjacentPrefectureCodes(code)
+                                .map(c => getPrefectureByCode(c).name)
+                                .join('・');
+                            hoverInfo.textContent = pref.name + ' ／ 初期兵力: ' + formatPopulation(pref.population) + ' ／ 隣接: ' + adjNames;
+                            return;
+                        }
+                        const faction = getFactionInfo(code, conquestState.owners);
+                        const isMine = faction.ownerCode === conquestState.playerCode &&
+                            getOwnerCode(conquestState.playerCode, conquestState.owners) === conquestState.playerCode;
+                        const canAttack = conquestState.status === 'playing' &&
+                            areFactionsAdjacent(conquestState.playerCode, faction.ownerCode, conquestState.owners);
+                        const prefix = isMine ? '【自国】' : canAttack ? '【侵攻可能】' : '【隣接外CPU】';
+                        const detail = faction.ownerCode !== code ? '（' + faction.name + '領・' + faction.territoryCount + '地域）' :
+                            faction.territoryCount > 1 ? '（' + faction.territoryCount + '地域支配）' : '';
+                        hoverInfo.textContent = prefix + ' ' + pref.name + detail + ' ／ 総兵力: ' + formatPopulation(faction.population);
+                        return;
+                    }
+
                     const faction = getFactionInfo(code, ownersData);
                     if (faction.ownerCode !== code) {
                         hoverInfo.textContent = pref.name + '（' + faction.name + 'に併合済・' + faction.territoryCount + '地域支配） ／ 勢力総兵力: ' + formatPopulation(faction.population);
@@ -782,26 +1415,48 @@
                 });
 
                 prefecture.addEventListener('mouseleave', function() {
-                    hoverInfo.textContent = '都道府県にマウスを合わせると人口（兵士数）や併合状況が表示されます';
+                    hoverInfo.textContent = '都道府県にマウスを合わせると人口（兵士数）や隣接・併合状況が表示されます';
                 });
 
                 prefecture.addEventListener('click', function() {
+                    if (currentMode === 'conquest') {
+                        if (!conquestState) {
+                            candidatePlayerCode = (candidatePlayerCode === code) ? null : code;
+                            refreshConquestUI();
+                            return;
+                        }
+                        if (conquestState.status !== 'playing') return;
+
+                        const faction = getFactionInfo(code, conquestState.owners);
+                        if (faction.ownerCode === conquestState.playerCode) {
+                            conquestNotice.textContent = '自国領土です。オレンジ枠で囲まれた隣接CPU勢力を選んで出陣してください。';
+                            return;
+                        }
+                        if (!areFactionsAdjacent(conquestState.playerCode, faction.ownerCode, conquestState.owners)) {
+                            conquestNotice.textContent = pref.name + '（' + faction.name + '勢力）は隣接していないため攻め込めません。オレンジ枠の隣接勢力を選んでください。';
+                            return;
+                        }
+                        if (selectedConquestTarget && selectedConquestTarget.ownerCode === faction.ownerCode) {
+                            selectedConquestTarget = null;
+                        } else {
+                            selectedConquestTarget = faction;
+                        }
+                        refreshConquestUI();
+                        return;
+                    }
+
                     if (currentMode === 'battle') {
                         const faction = getFactionInfo(code, ownersData);
-
-                        // すでに選択されている勢力をクリックしたら解除
                         if (selectedLeft && selectedLeft.ownerCode === faction.ownerCode) {
-                            clearLeftSelection();
+                            selectedLeft = null;
                             updateBattleUI();
                             return;
                         }
                         if (selectedRight && selectedRight.ownerCode === faction.ownerCode) {
-                            clearRightSelection();
+                            selectedRight = null;
                             updateBattleUI();
                             return;
                         }
-
-                        // 左が未選択なら左へ、左が選択済みなら右へ（両方埋まっていたら右を入れ替え）
                         if (!selectedLeft) {
                             selectedLeft = faction;
                         } else {
@@ -811,7 +1466,7 @@
                         return;
                     }
 
-                    // 色塗りモードの処理
+                    // 色塗りモード
                     const currentFill = this.getAttribute('fill');
                     if (currentFill === '#EEEEEE' || !currentFill) {
                         this.setAttribute('fill', currentColor);
@@ -824,7 +1479,7 @@
                 });
             });
 
-            // 塗りのみリセットボタンのイベント
+            // 塗りのみリセットボタン
             const resetBtn = document.getElementById('reset-btn');
             resetBtn.addEventListener('click', function() {
                 prefectures.forEach(function(prefecture) {
@@ -834,14 +1489,18 @@
                 paintedData = {};
             });
 
-            // 初期表示反映（ブラウザの「戻る」で復帰した際も最新併合状態を反映）
-            refreshMapVisuals();
+            // 初期表示反映
+            setMode(currentMode);
+
+            // ブラウザの「戻る」で復帰した際も最新状態を反映
             window.addEventListener('pageshow', function(event) {
                 if (event.persisted) {
+                    conquestState = loadConquestState();
                     ownersData = loadOwners();
                     paintedData = loadPaintedColors();
+                    selectedConquestTarget = null;
                     clearBattleSelection();
-                    refreshMapVisuals();
+                    setMode(currentMode);
                 }
             });
         });

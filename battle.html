@@ -525,6 +525,27 @@
             padding: 10px 14px;
         }
 
+        .result-cpu-news {
+            display: none;
+            text-align: left;
+            font-size: 12px;
+            color: #333;
+            background-color: #f3f7ff;
+            border: 1px solid #90caf9;
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 14px;
+            max-height: 110px;
+            overflow-y: auto;
+            line-height: 1.55;
+        }
+
+        .result-cpu-news-title {
+            font-weight: bold;
+            color: #0d47a1;
+            margin-bottom: 4px;
+        }
+
         .result-actions {
             display: flex;
             flex-wrap: wrap;
@@ -567,7 +588,7 @@
 </head>
 <body>
     <div class="header-bar">
-        <a href="index.html" class="back-link">← 全国地図に戻る</a>
+        <a id="header-back-link" href="index.html" class="back-link">← 全国地図に戻る</a>
         <h1 id="battle-title">県バトルシーン</h1>
         <div class="controls">
             <button id="speed-1" class="ctrl-btn active" type="button">1x</button>
@@ -693,8 +714,9 @@
                 <div id="result-upset" class="result-upset"></div>
                 <div id="result-annex" class="result-annex"></div>
                 <div id="result-stats" class="result-stats"></div>
+                <div id="result-cpu-news" class="result-cpu-news"></div>
                 <div class="result-actions">
-                    <a href="index.html" class="result-btn conquer">全国地図に戻る</a>
+                    <a id="result-back-link" href="index.html" class="result-btn conquer">全国地図に戻る</a>
                     <button id="result-rematch-btn" class="result-btn secondary" type="button">陣形を変えて再戦</button>
                 </div>
             </div>
@@ -711,20 +733,34 @@
             const BASE_SIZE = 86;
             const MAX_FIELD_UNITS_PER_SIDE = 48;
 
-            // 対戦開始前の領土・色スナップショットを保持（再戦時に正しく元に戻すため）
-            const initialOwnersSnapshot = loadOwners();
-            const initialPaintedSnapshot = loadPaintedColors();
+            // モード判定（天下統一モード or フリーバトル）
+            const urlParams = new URLSearchParams(window.location.search);
+            const rawConquest = urlParams.get('mode') === 'conquest' ? loadConquestState() : null;
+            const isConquestMode = !!rawConquest;
+
+            // 対戦開始前のスナップショットを保持（再戦時に正しく元に戻すため）
+            const conquestSnapshot = isConquestMode ? JSON.parse(JSON.stringify(rawConquest)) : null;
+            const initialOwnersSnapshot = isConquestMode
+                ? JSON.parse(JSON.stringify(conquestSnapshot.owners))
+                : loadOwners();
+            const initialPaintedSnapshot = isConquestMode
+                ? JSON.parse(JSON.stringify(conquestSnapshot.colors || {}))
+                : loadPaintedColors();
+
+            // 戻るリンク先を元のモードへ合わせる
+            const backUrl = isConquestMode ? 'index.html?mode=conquest' : 'index.html?mode=free';
+            document.getElementById('header-back-link').setAttribute('href', backUrl);
+            document.getElementById('result-back-link').setAttribute('href', backUrl);
 
             // URLパラメータから対戦する2勢力を取得
-            const urlParams = new URLSearchParams(window.location.search);
             const leftPrefRaw =
                 getPrefectureByCode(urlParams.get('leftCode')) ||
                 getPrefectureByName(urlParams.get('left')) ||
-                getPrefectureByCode('13'); // デフォルト: 東京都
+                getPrefectureByCode(isConquestMode ? conquestSnapshot.playerCode : '13');
             const rightPrefRaw =
                 getPrefectureByCode(urlParams.get('rightCode')) ||
                 getPrefectureByName(urlParams.get('right')) ||
-                getPrefectureByCode('27'); // デフォルト: 大阪府
+                getPrefectureByCode('27');
 
             const leftFaction = getFactionInfo(leftPrefRaw.code, initialOwnersSnapshot);
             const rightFaction = getFactionInfo(rightPrefRaw.code, initialOwnersSnapshot);
@@ -788,6 +824,7 @@
             const resultUpset = document.getElementById('result-upset');
             const resultAnnex = document.getElementById('result-annex');
             const resultStats = document.getElementById('result-stats');
+            const resultCpuNews = document.getElementById('result-cpu-news');
             const resultRematchBtn = document.getElementById('result-rematch-btn');
             const pauseBtn = document.getElementById('pause-btn');
             const restartBtn = document.getElementById('restart-btn');
@@ -800,15 +837,27 @@
             // ヘッダー・初期ラベル設定
             const leftDisplayName = formatFactionTitle(leftFaction);
             const rightDisplayName = formatFactionTitle(rightFaction);
-            battleTitle.textContent = leftDisplayName + ' VS ' + rightDisplayName;
+            battleTitle.textContent = (isConquestMode ? '【天下統一 第' + conquestSnapshot.turn + 'ターン】' : '') + leftDisplayName + ' VS ' + rightDisplayName;
             document.title = leftDisplayName + ' VS ' + rightDisplayName + ' - 県バトルシーン';
             leftNameEl.textContent = leftDisplayName;
             rightNameEl.textContent = rightDisplayName;
-            setupLeftNameEl.textContent = '左: ' + leftDisplayName;
-            setupRightNameEl.textContent = '右: ' + rightDisplayName;
+            setupLeftNameEl.textContent = (isConquestMode ? '自国: ' : '左: ') + leftDisplayName;
+            setupRightNameEl.textContent = (isConquestMode ? 'CPU: ' : '右: ') + rightDisplayName;
             setupLeftPopEl.textContent = '兵力 ' + formatPopulation(leftFaction.population);
             setupRightPopEl.textContent = '兵力 ' + formatPopulation(rightFaction.population);
             unitScaleBadgeEl.textContent = '1部隊 = ' + formatPopulationShort(unitScale);
+
+            // 天下統一モードでは右陣営（CPU）の陣形は秘密（おまかせ固定）
+            if (isConquestMode) {
+                rightFormationBtns.forEach(function(btn) {
+                    if (btn.dataset.formation !== 'random') {
+                        btn.style.display = 'none';
+                    } else {
+                        btn.querySelector('.formation-btn-head span:first-child').textContent = 'CPUが自動で布陣（開戦まで秘密）';
+                        btn.querySelector('.formation-btn-desc').textContent = 'コンピューターが3つの陣形から選んで迎え撃ちます。相性を読んで自国の陣形を決めましょう！';
+                    }
+                });
+            }
 
             // 画像アセット読み込み
             const sprites = {
@@ -1068,8 +1117,12 @@
 
             function openSetup(restoreSnapshot) {
                 if (restoreSnapshot) {
-                    saveOwners(initialOwnersSnapshot);
-                    savePaintedColors(initialPaintedSnapshot);
+                    if (isConquestMode) {
+                        saveConquestState(JSON.parse(JSON.stringify(conquestSnapshot)));
+                    } else {
+                        saveOwners(initialOwnersSnapshot);
+                        savePaintedColors(initialPaintedSnapshot);
+                    }
                 }
                 isPaused = false;
                 pauseBtn.textContent = '一時停止';
@@ -1319,6 +1372,9 @@
                     state.left.formation.name + ' VS ' + state.right.formation.name +
                     '（' + state.matchup.label + '）<br>';
 
+                resultCpuNews.style.display = 'none';
+                resultCpuNews.innerHTML = '';
+
                 if (state.winner === 'draw') {
                     battleStatusEl.textContent = '引き分け！';
                     resultTitle.textContent = '引き分け！';
@@ -1336,11 +1392,55 @@
                     const remain = winnerKey === 'left' ? leftTotal : rightTotal;
                     const remainRate = ((remain / winnerFaction.population) * 100).toFixed(1);
 
-                    // 勝った勢力が負けた勢力の人口・領土を併合して保存
-                    const annex = annexFaction(winnerFaction.ownerCode, loserFaction.ownerCode, state[winnerKey].color);
+                    let annex;
+                    let cpuLogs = [];
+                    let achievedUnification = false;
 
-                    battleStatusEl.textContent = winnerFaction.name + 'の勝利！';
-                    resultTitle.textContent = winnerFaction.name + ' の勝利！';
+                    if (isConquestMode) {
+                        const nextState = JSON.parse(JSON.stringify(conquestSnapshot));
+                        annex = annexInConquest(nextState, winnerFaction.ownerCode, loserFaction.ownerCode);
+                        const upsetMark = winnerFaction.population < loserFaction.population ? '【下克上】' : '';
+
+                        if (winnerKey === 'left') {
+                            nextState.logs.unshift(
+                                '第' + nextState.turn + 'ターン [自国] ' + upsetMark +
+                                winnerFaction.name + '（' + state.left.formation.shortName + '）が ' +
+                                loserFaction.name + '（' + state.right.formation.shortName + '）を撃破し併合！（総兵力 ' +
+                                formatPopulationShort(annex.afterPopulation) + '・' + annex.totalTerritories + '地域）'
+                            );
+                            const remaining = getActiveFactionCodes(nextState.owners);
+                            if (remaining.length === 1) {
+                                nextState.status = 'victory';
+                                achievedUnification = true;
+                                nextState.logs.unshift('第' + nextState.turn + 'ターン：' + winnerFaction.name + ' が天下統一を達成！');
+                            } else {
+                                cpuLogs = runCpuBattlesForTurn(nextState);
+                                nextState.turn += 1;
+                            }
+                        } else {
+                            nextState.status = 'defeat';
+                            nextState.logs.unshift(
+                                '第' + nextState.turn + 'ターン [敗北] 自国 ' + loserFaction.name +
+                                ' は ' + winnerFaction.name + ' に敗れ併合されました…'
+                            );
+                        }
+                        if (nextState.logs.length > 30) {
+                            nextState.logs = nextState.logs.slice(0, 30);
+                        }
+                        saveConquestState(nextState);
+                    } else {
+                        // フリーバトルの併合処理
+                        annex = annexFaction(winnerFaction.ownerCode, loserFaction.ownerCode, state[winnerKey].color);
+                    }
+
+                    battleStatusEl.textContent = achievedUnification
+                        ? '天下統一達成！！'
+                        : winnerFaction.name + 'の勝利！';
+                    resultTitle.textContent = achievedUnification
+                        ? '天下統一達成！！ ' + winnerFaction.name + ' 制覇！'
+                        : (isConquestMode && winnerKey === 'right')
+                            ? '敗北… ' + winnerFaction.name + ' に制圧された'
+                            : winnerFaction.name + ' の勝利！';
                     resultTitle.style.color = winnerKey === 'left' ? '#d32f2f' : '#1565c0';
 
                     // 初期兵力が少なかった側が勝った場合は下克上バッジを表示
@@ -1367,6 +1467,13 @@
                         '<strong>戦闘残存兵力:</strong> ' + formatPopulation(remain) + '（生存率 ' + remainRate + '%）<br>' +
                         '<strong>撃破した敵兵力:</strong> ' + formatPopulation(loserFaction.population) + '<br>' +
                         '<strong>戦闘時間:</strong> ' + sec + ' 秒';
+
+                    if (isConquestMode && cpuLogs.length > 0) {
+                        resultCpuNews.style.display = 'block';
+                        resultCpuNews.innerHTML =
+                            '<div class="result-cpu-news-title">同ターンに他地域で起きたCPU合戦ニュース</div>' +
+                            cpuLogs.map(function(line) { return '<div>・' + line + '</div>'; }).join('');
+                    }
                 }
 
                 resultOverlay.classList.add('visible');
