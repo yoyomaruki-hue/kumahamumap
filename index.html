@@ -297,7 +297,7 @@
 <body>
 
     <h1>日本全国 県バトルマップ</h1>
-    <p id="mode-description" class="description">地図から戦わせる2つの都道府県をクリックして選び、「戦闘開始！」を押してください。</p>
+    <p id="mode-description" class="description">戦わせる2つの勢力（都道府県）を選んで「戦闘開始！」を押してください。バトル画面で陣形を選べ、相性有利なら少ない人口でも逆転勝利できます。</p>
 
     <div class="mode-switch">
         <button id="mode-battle-btn" class="mode-btn active" type="button">バトル選択モード</button>
@@ -693,7 +693,7 @@
                     territoryStatusBar.style.display = 'flex';
                     paintPanel.style.display = 'none';
                     mapContainer.classList.add('mode-battle');
-                    modeDescription.textContent = '地図から戦わせる2つの勢力（都道府県）をクリックして選び、「戦闘開始！」を押してください。';
+                    modeDescription.textContent = '戦わせる2つの勢力（都道府県）を選んで「戦闘開始！」を押してください。バトル画面で陣形を選べ、相性有利なら少ない人口でも逆転勝利できます。';
                 } else {
                     modePaintBtn.classList.add('active');
                     modeBattleBtn.classList.remove('active');

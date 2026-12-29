@@ -266,3 +266,81 @@ function resetAllTerritories() {
     localStorage.removeItem(OWNERS_STORAGE_KEY);
     localStorage.removeItem(PAINTED_STORAGE_KEY);
 }
+
+// --- 陣形データ・三すくみ相性 ---
+// 鋒矢（突撃） > 鶴翼（包囲） > 魚鱗（防御） > 鋒矢（突撃）
+const FORMATIONS = {
+    hoko: {
+        id: 'hoko',
+        name: '鋒矢の陣',
+        shortName: '鋒矢',
+        role: '中央突破・突撃',
+        description: '中央に鋭く集中して突撃。鶴翼の陣を突き破るが、魚鱗の陣に受け止められやすい。',
+        beats: 'kakuyoku',
+        speedMult: 1.18
+    },
+    kakuyoku: {
+        id: 'kakuyoku',
+        name: '鶴翼の陣',
+        shortName: '鶴翼',
+        role: '両翼包囲・挟撃',
+        description: '上下に大きく広がり敵を包み込む。魚鱗の陣を包囲殲滅できるが、鋒矢の中央突破に弱い。',
+        beats: 'gyorin',
+        speedMult: 1.04
+    },
+    gyorin: {
+        id: 'gyorin',
+        name: '魚鱗の陣',
+        shortName: '魚鱗',
+        role: '密集陣・堅守反撃',
+        description: 'ぶ厚い密集陣で突撃を受け止めて押し返す。鋒矢の陣に強いが、鶴翼の包囲に弱い。',
+        beats: 'hoko',
+        speedMult: 0.90
+    }
+};
+
+const FORMATION_IDS = ['hoko', 'kakuyoku', 'gyorin'];
+
+function getFormation(id) {
+    return FORMATIONS[id] || FORMATIONS.hoko;
+}
+
+function getRandomFormationId() {
+    return FORMATION_IDS[Math.floor(Math.random() * FORMATION_IDS.length)];
+}
+
+// 相性有利側の攻撃・防御補正（実効戦力 約2.84倍：兵力差2〜2.5倍程度まで下克上可能）
+function getFormationMatchup(leftId, rightId) {
+    const left = getFormation(leftId);
+    const right = getFormation(rightId);
+
+    if (left.beats === right.id) {
+        return {
+            advantage: 'left',
+            leftAtk: 1.65,
+            leftDef: 0.58,
+            rightAtk: 0.88,
+            rightDef: 1.0,
+            label: '左陣営 陣形有利！'
+        };
+    }
+    if (right.beats === left.id) {
+        return {
+            advantage: 'right',
+            leftAtk: 0.88,
+            leftDef: 1.0,
+            rightAtk: 1.65,
+            rightDef: 0.58,
+            label: '右陣営 陣形有利！'
+        };
+    }
+    return {
+        advantage: 'even',
+        leftAtk: 1.0,
+        leftDef: 1.0,
+        rightAtk: 1.0,
+        rightDef: 1.0,
+        label: '陣形相性 互角'
+    };
+}
+

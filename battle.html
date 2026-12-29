@@ -117,6 +117,7 @@
             justify-content: space-between;
             gap: 8px;
             margin-bottom: 4px;
+            flex-wrap: wrap;
         }
 
         .side-info.right .side-header {
@@ -129,6 +130,28 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
+        }
+
+        .formation-tag {
+            font-size: 12px;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background-color: #eeeeee;
+            color: #333;
+            border: 1px solid #bbb;
+        }
+
+        .formation-tag.left {
+            background-color: #ffebee;
+            color: #b71c1c;
+            border-color: #ef9a9a;
+        }
+
+        .formation-tag.right {
+            background-color: #e3f2fd;
+            color: #0d47a1;
+            border-color: #90caf9;
         }
 
         .side-dot {
@@ -186,12 +209,12 @@
 
         .hud-center {
             text-align: center;
-            min-width: 130px;
+            min-width: 155px;
         }
 
         .unit-scale-badge {
             display: inline-block;
-            padding: 4px 10px;
+            padding: 3px 10px;
             border-radius: 999px;
             background-color: #f1f8e9;
             border: 1px solid #81c784;
@@ -201,8 +224,31 @@
             white-space: nowrap;
         }
 
-        .battle-status-text {
+        .matchup-badge {
             margin-top: 4px;
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            background-color: #eeeeee;
+            color: #444;
+        }
+
+        .matchup-badge.adv-left {
+            background-color: #ffebee;
+            color: #c62828;
+            border: 1px solid #e57373;
+        }
+
+        .matchup-badge.adv-right {
+            background-color: #e3f2fd;
+            color: #1565c0;
+            border: 1px solid #64b5f6;
+        }
+
+        .battle-status-text {
+            margin-top: 3px;
             font-size: 13px;
             font-weight: bold;
             color: #d32f2f;
@@ -250,26 +296,187 @@
             display: block;
         }
 
-        /* 決着オーバーレイ */
-        .result-overlay {
+        /* オーバーレイ共通 */
+        .overlay {
             position: absolute;
             inset: 0;
-            background-color: rgba(0, 0, 0, 0.56);
+            background-color: rgba(0, 0, 0, 0.52);
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 16px;
+            padding: 14px;
+            overflow-y: auto;
         }
 
-        .result-overlay.visible {
+        .overlay.visible {
             display: flex;
         }
 
+        /* 陣形選択カード */
+        .setup-card {
+            background-color: rgba(255, 255, 255, 0.97);
+            border-radius: 14px;
+            padding: 18px 22px;
+            max-width: 780px;
+            width: 100%;
+            box-shadow: 0 10px 28px rgba(0,0,0,0.4);
+            border: 3px solid #2E7D32;
+        }
+
+        .setup-title {
+            margin: 0 0 6px;
+            font-size: 21px;
+            font-weight: 900;
+            text-align: center;
+            color: #1b5e20;
+        }
+
+        .triangle-guide {
+            text-align: center;
+            font-size: 13px;
+            font-weight: bold;
+            color: #333;
+            background-color: #fff8e1;
+            border: 1px solid #ffd54f;
+            border-radius: 8px;
+            padding: 6px 10px;
+            margin-bottom: 12px;
+        }
+
+        .setup-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+
+        .setup-side-box {
+            border-radius: 10px;
+            padding: 10px 12px;
+            border: 2px solid #ddd;
+            background-color: #fafafa;
+        }
+
+        .setup-side-box.left {
+            border-color: #ef9a9a;
+            background-color: #fffafa;
+        }
+
+        .setup-side-box.right {
+            border-color: #90caf9;
+            background-color: #f8fbff;
+        }
+
+        .setup-side-title {
+            font-size: 15px;
+            font-weight: 900;
+            margin: 0 0 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .setup-side-title.left { color: #b71c1c; }
+        .setup-side-title.right { color: #0d47a1; }
+
+        .setup-side-pop {
+            font-size: 12px;
+            font-weight: normal;
+            color: #555;
+        }
+
+        .formation-options {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .formation-btn {
+            text-align: left;
+            padding: 7px 10px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            background-color: #fff;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .formation-btn:hover {
+            border-color: #666;
+        }
+
+        .formation-btn.selected-left {
+            border-color: #d32f2f;
+            background-color: #ffebee;
+            box-shadow: 0 0 0 1px #d32f2f;
+        }
+
+        .formation-btn.selected-right {
+            border-color: #1976d2;
+            background-color: #e3f2fd;
+            box-shadow: 0 0 0 1px #1976d2;
+        }
+
+        .formation-btn-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            font-weight: bold;
+            color: #222;
+        }
+
+        .formation-btn-beats {
+            font-size: 11px;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+
+        .formation-btn-desc {
+            font-size: 11px;
+            color: #555;
+            margin-top: 2px;
+        }
+
+        .setup-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .matchup-preview {
+            font-size: 13px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        #start-fight-btn {
+            padding: 10px 28px;
+            font-size: 17px;
+            font-weight: 900;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #d32f2f, #f57c00);
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(211, 47, 47, 0.35);
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        #start-fight-btn:hover {
+            transform: translateY(-1px);
+            opacity: 0.94;
+        }
+
+        /* 決着カード */
         .result-card {
             background-color: #fff;
             border-radius: 14px;
-            padding: 24px 28px;
-            max-width: 460px;
+            padding: 22px 26px;
+            max-width: 500px;
             width: 100%;
             text-align: center;
             box-shadow: 0 10px 28px rgba(0,0,0,0.4);
@@ -277,10 +484,22 @@
         }
 
         .result-title {
-            font-size: 26px;
+            font-size: 25px;
             font-weight: 900;
-            margin: 0 0 10px;
+            margin: 0 0 8px;
             color: #d32f2f;
+        }
+
+        .result-upset {
+            display: none;
+            font-size: 14px;
+            font-weight: 900;
+            color: #e65100;
+            background-color: #fff3e0;
+            border: 2px solid #ff9800;
+            border-radius: 8px;
+            padding: 6px 10px;
+            margin-bottom: 10px;
         }
 
         .result-annex {
@@ -296,10 +515,10 @@
         }
 
         .result-stats {
-            font-size: 14px;
+            font-size: 13.5px;
             color: #333;
             line-height: 1.7;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
             background-color: #fafafa;
             border: 1px solid #e0e0e0;
             border-radius: 8px;
@@ -329,11 +548,6 @@
             opacity: 0.92;
         }
 
-        .result-btn.primary {
-            background-color: #d32f2f;
-            color: #fff;
-        }
-
         .result-btn.conquer {
             background-color: #2e7d32;
             color: #fff;
@@ -342,6 +556,12 @@
         .result-btn.secondary {
             background-color: #e0e0e0;
             color: #222;
+        }
+
+        @media (max-width: 720px) {
+            .setup-columns {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
@@ -354,7 +574,7 @@
             <button id="speed-2" class="ctrl-btn" type="button">2x</button>
             <button id="speed-4" class="ctrl-btn" type="button">4x</button>
             <button id="pause-btn" class="ctrl-btn" type="button">一時停止</button>
-            <button id="restart-btn" class="ctrl-btn" type="button">再戦</button>
+            <button id="restart-btn" class="ctrl-btn" type="button">陣形を選び直す</button>
         </div>
     </div>
 
@@ -362,7 +582,11 @@
         <div class="hud-sides">
             <div class="side-info left">
                 <div class="side-header">
-                    <span class="side-name"><span class="side-dot left" id="left-dot"></span><span id="left-name">東京都</span></span>
+                    <span class="side-name">
+                        <span class="side-dot left"></span>
+                        <span id="left-name">東京都</span>
+                        <span id="left-formation-tag" class="formation-tag left">鋒矢の陣</span>
+                    </span>
                     <span class="side-troops" id="left-troops">0人</span>
                 </div>
                 <div class="hp-bar-bg">
@@ -373,12 +597,17 @@
 
             <div class="hud-center">
                 <div class="unit-scale-badge" id="unit-scale-badge">1部隊 = 10万人</div>
-                <div class="battle-status-text" id="battle-status">合戦中！</div>
+                <div><span class="matchup-badge" id="matchup-badge">陣形選択中</span></div>
+                <div class="battle-status-text" id="battle-status">陣形を選択してください</div>
             </div>
 
             <div class="side-info right">
                 <div class="side-header">
-                    <span class="side-name"><span class="side-dot right" id="right-dot"></span><span id="right-name">大阪府</span></span>
+                    <span class="side-name">
+                        <span class="side-dot right"></span>
+                        <span id="right-name">大阪府</span>
+                        <span id="right-formation-tag" class="formation-tag right">おまかせ</span>
+                    </span>
                     <span class="side-troops" id="right-troops">0人</span>
                 </div>
                 <div class="hp-bar-bg">
@@ -395,14 +624,78 @@
 
     <div class="battlefield-wrap">
         <canvas id="battle-canvas" width="1000" height="520"></canvas>
-        <div id="result-overlay" class="result-overlay">
+
+        <!-- 開戦前：陣形選択オーバーレイ -->
+        <div id="setup-overlay" class="overlay visible">
+            <div class="setup-card">
+                <h2 class="setup-title">陣形を選んで開戦！</h2>
+                <div class="triangle-guide">
+                    相性三すくみ： 鋒矢（突撃） ＞ 鶴翼（包囲） ＞ 魚鱗（防御） ＞ 鋒矢（突撃）　※相性有利で戦力約3倍・少ない側でも逆転可能！
+                </div>
+                <div class="setup-columns">
+                    <div class="setup-side-box left">
+                        <div class="setup-side-title left">
+                            <span id="setup-left-name">左陣営</span>
+                            <span id="setup-left-pop" class="setup-side-pop">0人</span>
+                        </div>
+                        <div class="formation-options" id="left-formation-options">
+                            <button type="button" class="formation-btn selected-left" data-formation="hoko">
+                                <div class="formation-btn-head"><span>鋒矢の陣（中央突撃）</span><span class="formation-btn-beats">鶴翼に強い</span></div>
+                                <div class="formation-btn-desc">中央に鋭く集中して高速突破。魚鱗には受け止められやすい。</div>
+                            </button>
+                            <button type="button" class="formation-btn" data-formation="kakuyoku">
+                                <div class="formation-btn-head"><span>鶴翼の陣（両翼包囲）</span><span class="formation-btn-beats">魚鱗に強い</span></div>
+                                <div class="formation-btn-desc">上下から大きく包み込んで挟撃。鋒矢の中央突破に弱い。</div>
+                            </button>
+                            <button type="button" class="formation-btn" data-formation="gyorin">
+                                <div class="formation-btn-head"><span>魚鱗の陣（密集堅守）</span><span class="formation-btn-beats">鋒矢に強い</span></div>
+                                <div class="formation-btn-desc">ぶ厚い密集陣で突撃を粉砕。鶴翼の包囲攻撃に弱い。</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="setup-side-box right">
+                        <div class="setup-side-title right">
+                            <span id="setup-right-name">右陣営</span>
+                            <span id="setup-right-pop" class="setup-side-pop">0人</span>
+                        </div>
+                        <div class="formation-options" id="right-formation-options">
+                            <button type="button" class="formation-btn selected-right" data-formation="random">
+                                <div class="formation-btn-head"><span>おまかせ（開戦まで秘密）</span><span class="formation-btn-beats">読み合い</span></div>
+                                <div class="formation-btn-desc">開戦と同時に相手が3陣形からランダムに布陣します。</div>
+                            </button>
+                            <button type="button" class="formation-btn" data-formation="hoko">
+                                <div class="formation-btn-head"><span>鋒矢の陣（中央突撃）</span><span class="formation-btn-beats">鶴翼に強い</span></div>
+                                <div class="formation-btn-desc">中央に鋭く集中して高速突破。</div>
+                            </button>
+                            <button type="button" class="formation-btn" data-formation="kakuyoku">
+                                <div class="formation-btn-head"><span>鶴翼の陣（両翼包囲）</span><span class="formation-btn-beats">魚鱗に強い</span></div>
+                                <div class="formation-btn-desc">上下から大きく包み込んで挟撃。</div>
+                            </button>
+                            <button type="button" class="formation-btn" data-formation="gyorin">
+                                <div class="formation-btn-head"><span>魚鱗の陣（密集堅守）</span><span class="formation-btn-beats">鋒矢に強い</span></div>
+                                <div class="formation-btn-desc">ぶ厚い密集陣で突撃を粉砕。</div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="setup-footer">
+                    <div id="matchup-preview" class="matchup-preview">相手の陣形は開戦時に判明します！</div>
+                    <button id="start-fight-btn" type="button">開戦する！</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 決着オーバーレイ -->
+        <div id="result-overlay" class="overlay">
             <div class="result-card">
                 <h2 id="result-title" class="result-title">勝利！</h2>
+                <div id="result-upset" class="result-upset"></div>
                 <div id="result-annex" class="result-annex"></div>
                 <div id="result-stats" class="result-stats"></div>
                 <div class="result-actions">
                     <a href="index.html" class="result-btn conquer">全国地図に戻る</a>
-                    <button id="result-rematch-btn" class="result-btn secondary" type="button">もう一度戦う</button>
+                    <button id="result-rematch-btn" class="result-btn secondary" type="button">陣形を変えて再戦</button>
                 </div>
             </div>
         </div>
@@ -466,6 +759,8 @@
             const battleTitle = document.getElementById('battle-title');
             const leftNameEl = document.getElementById('left-name');
             const rightNameEl = document.getElementById('right-name');
+            const leftFormationTagEl = document.getElementById('left-formation-tag');
+            const rightFormationTagEl = document.getElementById('right-formation-tag');
             const leftTroopsEl = document.getElementById('left-troops');
             const rightTroopsEl = document.getElementById('right-troops');
             const leftSubEl = document.getElementById('left-sub');
@@ -475,9 +770,22 @@
             const ratioLeftEl = document.getElementById('ratio-left');
             const ratioRightEl = document.getElementById('ratio-right');
             const unitScaleBadgeEl = document.getElementById('unit-scale-badge');
+            const matchupBadgeEl = document.getElementById('matchup-badge');
             const battleStatusEl = document.getElementById('battle-status');
+
+            const setupOverlay = document.getElementById('setup-overlay');
+            const setupLeftNameEl = document.getElementById('setup-left-name');
+            const setupRightNameEl = document.getElementById('setup-right-name');
+            const setupLeftPopEl = document.getElementById('setup-left-pop');
+            const setupRightPopEl = document.getElementById('setup-right-pop');
+            const leftFormationBtns = document.querySelectorAll('#left-formation-options .formation-btn');
+            const rightFormationBtns = document.querySelectorAll('#right-formation-options .formation-btn');
+            const matchupPreviewEl = document.getElementById('matchup-preview');
+            const startFightBtn = document.getElementById('start-fight-btn');
+
             const resultOverlay = document.getElementById('result-overlay');
             const resultTitle = document.getElementById('result-title');
+            const resultUpset = document.getElementById('result-upset');
             const resultAnnex = document.getElementById('result-annex');
             const resultStats = document.getElementById('result-stats');
             const resultRematchBtn = document.getElementById('result-rematch-btn');
@@ -496,6 +804,10 @@
             document.title = leftDisplayName + ' VS ' + rightDisplayName + ' - 県バトルシーン';
             leftNameEl.textContent = leftDisplayName;
             rightNameEl.textContent = rightDisplayName;
+            setupLeftNameEl.textContent = '左: ' + leftDisplayName;
+            setupRightNameEl.textContent = '右: ' + rightDisplayName;
+            setupLeftPopEl.textContent = '兵力 ' + formatPopulation(leftFaction.population);
+            setupRightPopEl.textContent = '兵力 ' + formatPopulation(rightFaction.population);
             unitScaleBadgeEl.textContent = '1部隊 = ' + formatPopulationShort(unitScale);
 
             // 画像アセット読み込み
@@ -508,17 +820,97 @@
             sprites.leftUnit.src = 'image/unit1.png';
             sprites.rightUnit.src = 'image/unit2.png';
 
+            // 選択中の陣形設定
+            let chosenLeftFormation = 'hoko';
+            let chosenRightFormation = 'random';
+
             // バトル状態
             let state = null;
             let speedMultiplier = 1;
             let isPaused = false;
             let lastTime = 0;
 
-            function createInitialState() {
+            // 陣形ごとの初期配置座標（先鋒隊を陣形のかたちに並べる）
+            function getFormationPosition(formationId, sideKey, index, total) {
+                const isLeft = sideKey === 'left';
+                const dir = isLeft ? 1 : -1;
+                const baseX = isLeft ? BASE_LEFT.x + 70 : BASE_RIGHT.x - 70;
+                const midY = CANVAS_H / 2;
+                const ratio = total > 1 ? index / (total - 1) : 0.5; // 0..1
+
+                if (formationId === 'hoko') {
+                    // 鋒矢の陣：中央先端が前に突き出たV字くさび型
+                    const layer = Math.floor((index + 1) / 2);
+                    const sign = index === 0 ? 0 : (index % 2 === 1 ? -1 : 1);
+                    const x = baseX + dir * Math.max(0, 95 - layer * 17);
+                    const y = midY + sign * layer * 26;
+                    return { x: x, y: Math.max(40, Math.min(CANVAS_H - 40, y)), flank: 0 };
+                }
+
+                if (formationId === 'kakuyoku') {
+                    // 鶴翼の陣：上下の両翼が前に張り出し、中央が窪んだ包囲弧
+                    const centered = (ratio - 0.5) * 2; // -1..+1
+                    const absC = Math.abs(centered);
+                    const x = baseX + dir * (15 + absC * 85);
+                    const y = midY + centered * 205;
+                    const flank = centered < 0 ? -1 : 1;
+                    return { x: x, y: Math.max(36, Math.min(CANVAS_H - 36, y)), flank: flank };
+                }
+
+                // 魚鱗の陣：中段にぶ厚く密集したひし形・縦深陣
+                const cols = 3;
+                const col = index % cols;
+                const row = Math.floor(index / cols);
+                const rows = Math.ceil(total / cols);
+                const rowCentered = rows > 1 ? (row / (rows - 1) - 0.5) * 2 : 0;
+                const x = baseX + dir * (25 + col * 30 - Math.abs(rowCentered) * 18);
+                const y = midY + rowCentered * 115 + (col - 1) * 8;
+                return { x: x, y: Math.max(48, Math.min(CANVAS_H - 48, y)), flank: 0 };
+            }
+
+            // 増援スポーン座標（陣形ごとの出撃ライン）
+            function getSpawnPosition(formationId, sideKey) {
+                const isLeft = sideKey === 'left';
+                const baseX = isLeft ? BASE_LEFT.x + 54 : BASE_RIGHT.x - 54;
+                const jitterX = (Math.random() - 0.5) * 26;
+                const midY = CANVAS_H / 2;
+
+                if (formationId === 'hoko') {
+                    return {
+                        x: baseX + jitterX,
+                        y: midY + (Math.random() - 0.5) * 130,
+                        flank: 0
+                    };
+                }
+                if (formationId === 'kakuyoku') {
+                    const topWing = Math.random() < 0.5;
+                    const y = topWing
+                        ? 44 + Math.random() * 115
+                        : (CANVAS_H - 159) + Math.random() * 115;
+                    return {
+                        x: baseX + jitterX,
+                        y: y,
+                        flank: topWing ? -1 : 1
+                    };
+                }
+                // gyorin
                 return {
+                    x: baseX + jitterX,
+                    y: midY + (Math.random() - 0.5) * 230,
+                    flank: 0
+                };
+            }
+
+            function createInitialState(leftFormId, rightFormId, phase) {
+                const matchup = getFormationMatchup(leftFormId, rightFormId);
+                return {
+                    phase: phase, // 'setup' | 'fighting' | 'finished'
+                    matchup: matchup,
                     left: {
                         pref: leftPref,
                         faction: leftFaction,
+                        formationId: leftFormId,
+                        formation: getFormation(leftFormId),
                         color: leftColor,
                         initial: leftFaction.population,
                         reserve: leftFaction.population,
@@ -528,6 +920,8 @@
                     right: {
                         pref: rightPref,
                         faction: rightFaction,
+                        formationId: rightFormId,
+                        formation: getFormation(rightFormId),
                         color: rightColor,
                         initial: rightFaction.population,
                         reserve: rightFaction.population,
@@ -542,7 +936,7 @@
                 };
             }
 
-            function spawnUnit(sideKey) {
+            function spawnUnit(sideKey, presetPos) {
                 const side = state[sideKey];
                 if (side.reserve <= 0) return false;
 
@@ -552,36 +946,47 @@
                 const troops = Math.min(unitScale, side.reserve);
                 side.reserve -= troops;
 
-                const isLeft = sideKey === 'left';
-                const startX = isLeft ? BASE_LEFT.x + 48 + Math.random() * 24 : BASE_RIGHT.x - 48 - Math.random() * 24;
-                const startY = 48 + Math.random() * (CANVAS_H - 96);
+                const pos = presetPos || getSpawnPosition(side.formationId, sideKey);
+                const baseSpeed = 60 + Math.random() * 16;
 
                 state.units.push({
                     side: sideKey,
-                    x: startX,
-                    y: startY,
+                    formationId: side.formationId,
+                    flank: pos.flank || 0,
+                    x: pos.x,
+                    y: pos.y,
                     hp: troops,
                     maxHp: troops,
-                    speed: 62 + Math.random() * 18,
+                    speed: baseSpeed * side.formation.speedMult,
                     cooldown: Math.random() * 0.15,
                     hitFlash: 0
                 });
                 return true;
             }
 
-            function addHitEffect(x, y, color) {
+            function deployVanguard(sideKey) {
+                const side = state[sideKey];
+                const maxUnits = Math.min(12, Math.ceil(side.reserve / unitScale));
+                for (let i = 0; i < maxUnits; i++) {
+                    const pos = getFormationPosition(side.formationId, sideKey, i, maxUnits);
+                    spawnUnit(sideKey, pos);
+                }
+            }
+
+            function addHitEffect(x, y, color, isAdvantaged) {
                 state.effects.push({
                     type: 'ring',
                     x: x,
                     y: y,
                     radius: 4,
-                    maxRadius: 18,
-                    alpha: 0.9,
-                    color: color
+                    maxRadius: isAdvantaged ? 24 : 17,
+                    alpha: 0.92,
+                    color: isAdvantaged ? '#ffd600' : color
                 });
-                for (let i = 0; i < 4; i++) {
+                const sparkCount = isAdvantaged ? 6 : 4;
+                for (let i = 0; i < sparkCount; i++) {
                     const angle = Math.random() * Math.PI * 2;
-                    const spd = 28 + Math.random() * 55;
+                    const spd = (isAdvantaged ? 38 : 26) + Math.random() * 55;
                     state.effects.push({
                         type: 'spark',
                         x: x,
@@ -589,8 +994,10 @@
                         vx: Math.cos(angle) * spd,
                         vy: Math.sin(angle) * spd,
                         alpha: 1,
-                        size: 2 + Math.random() * 2.5,
-                        color: i % 2 === 0 ? '#ffeb3b' : '#ff7043'
+                        size: (isAdvantaged ? 2.8 : 2) + Math.random() * 2.4,
+                        color: isAdvantaged
+                            ? (i % 2 === 0 ? '#ffd600' : '#ffffff')
+                            : (i % 2 === 0 ? '#ffeb3b' : '#ff7043')
                     });
                 }
             }
@@ -622,28 +1029,85 @@
                 return Math.max(0, Math.round(total));
             }
 
-            function initBattle(restoreSnapshot) {
-                if (restoreSnapshot) {
-                    saveOwners(initialOwnersSnapshot);
-                    savePaintedColors(initialPaintedSnapshot);
-                }
-                state = createInitialState();
-                isPaused = false;
-                pauseBtn.textContent = '一時停止';
-                pauseBtn.classList.remove('active');
-                resultOverlay.classList.remove('visible');
-                battleStatusEl.textContent = '合戦中！';
+            // 陣形選択画面のプレビュー更新
+            function updateSetupPreview() {
+                const leftF = getFormation(chosenLeftFormation);
+                leftFormationTagEl.textContent = leftF.name;
 
-                // 開戦時の先鋒隊を城前に出撃（最大10部隊ずつ）
-                for (let i = 0; i < 10; i++) {
-                    spawnUnit('left');
-                    spawnUnit('right');
+                if (chosenRightFormation === 'random') {
+                    rightFormationTagEl.textContent = 'おまかせ（秘密）';
+                    matchupBadgeEl.textContent = '陣形選択中';
+                    matchupBadgeEl.className = 'matchup-badge';
+                    matchupPreviewEl.textContent = '相手の陣形は開戦と同時に判明します！（三すくみ読み合い）';
+                } else {
+                    const rightF = getFormation(chosenRightFormation);
+                    const m = getFormationMatchup(chosenLeftFormation, chosenRightFormation);
+                    rightFormationTagEl.textContent = rightF.name;
+                    matchupBadgeEl.textContent = m.label;
+                    matchupBadgeEl.className = 'matchup-badge' +
+                        (m.advantage === 'left' ? ' adv-left' : m.advantage === 'right' ? ' adv-right' : '');
+
+                    if (m.advantage === 'left') {
+                        matchupPreviewEl.textContent = '相性予報：' + leftFaction.name + ' が有利！（' + leftF.shortName + ' ＞ ' + rightF.shortName + '）';
+                    } else if (m.advantage === 'right') {
+                        matchupPreviewEl.textContent = '相性予報：' + rightFaction.name + ' が有利！（' + rightF.shortName + ' ＞ ' + leftF.shortName + '）';
+                    } else {
+                        matchupPreviewEl.textContent = '相性予報：互角（同じ陣形同士のガチンコ勝負）';
+                    }
+                }
+
+                // 背景キャンバス上に陣形プレビューを配置
+                const previewRightForm = chosenRightFormation === 'random' ? 'gyorin' : chosenRightFormation;
+                state = createInitialState(chosenLeftFormation, previewRightForm, 'setup');
+                deployVanguard('left');
+                if (chosenRightFormation !== 'random') {
+                    deployVanguard('right');
                 }
                 updateHUD();
             }
 
+            function openSetup(restoreSnapshot) {
+                if (restoreSnapshot) {
+                    saveOwners(initialOwnersSnapshot);
+                    savePaintedColors(initialPaintedSnapshot);
+                }
+                isPaused = false;
+                pauseBtn.textContent = '一時停止';
+                pauseBtn.classList.remove('active');
+                resultOverlay.classList.remove('visible');
+                setupOverlay.classList.add('visible');
+                battleStatusEl.textContent = '陣形を選択してください';
+                updateSetupPreview();
+            }
+
+            function startBattle() {
+                const finalLeftForm = chosenLeftFormation;
+                const finalRightForm = chosenRightFormation === 'random'
+                    ? getRandomFormationId()
+                    : chosenRightFormation;
+
+                state = createInitialState(finalLeftForm, finalRightForm, 'fighting');
+                isPaused = false;
+                pauseBtn.textContent = '一時停止';
+                pauseBtn.classList.remove('active');
+                setupOverlay.classList.remove('visible');
+                resultOverlay.classList.remove('visible');
+
+                leftFormationTagEl.textContent = state.left.formation.name;
+                rightFormationTagEl.textContent = state.right.formation.name;
+                matchupBadgeEl.textContent = state.matchup.label;
+                matchupBadgeEl.className = 'matchup-badge' +
+                    (state.matchup.advantage === 'left' ? ' adv-left' : state.matchup.advantage === 'right' ? ' adv-right' : '');
+                battleStatusEl.textContent = '合戦中！';
+
+                // 両軍の先鋒隊をそれぞれの陣形で布陣
+                deployVanguard('left');
+                deployVanguard('right');
+                updateHUD();
+            }
+
             function updateSimulation(dt) {
-                if (state.finished) return;
+                if (state.phase !== 'fighting' || state.finished) return;
                 state.elapsed += dt;
 
                 // 各陣営の出撃処理（待機兵力が多いほど増援が少し速い）
@@ -685,6 +1149,10 @@
                     const enemyBase = u.side === 'left' ? BASE_RIGHT : BASE_LEFT;
                     const enemySideKey = u.side === 'left' ? 'right' : 'left';
 
+                    const atkMult = u.side === 'left' ? state.matchup.leftAtk : state.matchup.rightAtk;
+                    const enemyDefMult = enemySideKey === 'left' ? state.matchup.leftDef : state.matchup.rightDef;
+                    const isAdvantaged = state.matchup.advantage === u.side;
+
                     // 最寄りの敵ユニットを探す
                     let nearestEnemy = null;
                     let nearestDistSq = Infinity;
@@ -704,18 +1172,23 @@
                     const seekRangeSq = 320 * 320;
 
                     if (nearestEnemy && nearestDistSq <= engageRange * engageRange) {
-                        // 近接戦闘！
+                        // 近接戦闘（陣形相性の攻撃・防御倍率を適用）
                         if (u.cooldown <= 0) {
                             const variance = 0.85 + Math.random() * 0.30;
-                            const damage = unitScale * 0.36 * variance;
+                            const damage = unitScale * 0.34 * variance * atkMult * enemyDefMult;
                             nearestEnemy.hp -= damage;
                             nearestEnemy.hitFlash = 1;
-                            // 軽くノックバック
                             const pushDir = u.side === 'left' ? 1 : -1;
-                            nearestEnemy.x = Math.max(95, Math.min(CANVAS_W - 95, nearestEnemy.x + pushDir * 3));
+                            const pushAmt = isAdvantaged ? 4.5 : 2.5;
+                            nearestEnemy.x = Math.max(95, Math.min(CANVAS_W - 95, nearestEnemy.x + pushDir * pushAmt));
                             u.cooldown = 0.22 + Math.random() * 0.06;
 
-                            addHitEffect((u.x + nearestEnemy.x) / 2, (u.y + nearestEnemy.y) / 2, u.side === 'left' ? '#ff5252' : '#448aff');
+                            addHitEffect(
+                                (u.x + nearestEnemy.x) / 2,
+                                (u.y + nearestEnemy.y) / 2,
+                                u.side === 'left' ? '#ff5252' : '#448aff',
+                                isAdvantaged
+                            );
                             if (nearestEnemy.hp <= 0) {
                                 addDefeatEffect(nearestEnemy.x, nearestEnemy.y, nearestEnemy.side);
                             }
@@ -727,19 +1200,47 @@
                         const baseDist = Math.hypot(bdx, bdy);
                         if (baseDist <= 56 && state[enemySideKey].reserve > 0) {
                             if (u.cooldown <= 0) {
-                                const siegeDamage = unitScale * 0.45;
+                                const siegeDamage = unitScale * 0.45 * atkMult * enemyDefMult;
                                 state[enemySideKey].reserve = Math.max(0, state[enemySideKey].reserve - siegeDamage);
                                 state[enemySideKey].baseFlash = 1;
                                 u.cooldown = 0.24;
-                                addHitEffect(enemyBase.x + (u.side === 'left' ? -30 : 30), enemyBase.y + (Math.random() * 40 - 20), '#ffd54f');
+                                addHitEffect(
+                                    enemyBase.x + (u.side === 'left' ? -30 : 30),
+                                    enemyBase.y + (Math.random() * 40 - 20),
+                                    '#ffd54f',
+                                    isAdvantaged
+                                );
                             }
                         } else {
-                            // 移動ターゲット決定（索敵範囲に敵がいるか敵の控えが尽きたら敵ユニットへ追撃、それ以外は敵城へ前進）
+                            // 陣形ごとの進軍ターゲット決定
                             let targetX = enemyBase.x;
-                            let targetY = u.y * 0.75 + enemyBase.y * 0.25;
+                            let targetY = CANVAS_H / 2;
+
+                            if (u.formationId === 'hoko') {
+                                // 鋒矢：中央軸を一直線に突破
+                                targetY = CANVAS_H / 2 + (u.y - CANVAS_H / 2) * 0.35;
+                            } else if (u.formationId === 'kakuyoku') {
+                                // 鶴翼：自陣〜中央までは両翼の外側を維持し、中央を越えたら内側に絞り込んで包囲
+                                const pastMid = u.side === 'left' ? u.x > CANVAS_W * 0.44 : u.x < CANVAS_W * 0.56;
+                                if (!pastMid) {
+                                    targetY = u.flank < 0 ? 80 : CANVAS_H - 80;
+                                } else {
+                                    targetY = enemyBase.y;
+                                }
+                            } else {
+                                // 魚鱗：中段の幅を保って厚く前進
+                                targetY = u.y * 0.72 + enemyBase.y * 0.28;
+                            }
+
                             if (nearestEnemy && (nearestDistSq <= seekRangeSq || state[enemySideKey].reserve <= 0)) {
-                                targetX = nearestEnemy.x;
-                                targetY = nearestEnemy.y;
+                                // 鶴翼の前半は回り込みを少し優先、他は最寄りの敵へ交戦
+                                if (u.formationId === 'kakuyoku' && nearestDistSq > 130 * 130 && state[enemySideKey].reserve > 0) {
+                                    targetX = nearestEnemy.x;
+                                    targetY = targetY * 0.5 + nearestEnemy.y * 0.5;
+                                } else {
+                                    targetX = nearestEnemy.x;
+                                    targetY = nearestEnemy.y;
+                                }
                             }
 
                             let vx = targetX - u.x;
@@ -748,7 +1249,8 @@
                             vx /= len;
                             vy /= len;
 
-                            // 味方同士の軽い重なり回避
+                            // 味方同士の重なり回避（魚鱗は密集度が高め）
+                            const minSep = u.formationId === 'gyorin' ? 20 : 26;
                             let sepX = 0;
                             let sepY = 0;
                             for (let k = 0; k < allies.length; k++) {
@@ -757,10 +1259,10 @@
                                 const adx = u.x - a.x;
                                 const ady = u.y - a.y;
                                 const adSq = adx * adx + ady * ady;
-                                if (adSq > 0 && adSq < 26 * 26) {
+                                if (adSq > 0 && adSq < minSep * minSep) {
                                     const ad = Math.sqrt(adSq);
-                                    sepX += (adx / ad) * (26 - ad) * 0.04;
-                                    sepY += (ady / ad) * (26 - ad) * 0.04;
+                                    sepX += (adx / ad) * (minSep - ad) * 0.04;
+                                    sepY += (ady / ad) * (minSep - ad) * 0.04;
                                 }
                             }
 
@@ -796,6 +1298,7 @@
                 const rightTotal = getTotalTroops('right');
                 if (leftTotal <= 0 || rightTotal <= 0) {
                     state.finished = true;
+                    state.phase = 'finished';
                     if (leftTotal <= 0 && rightTotal <= 0) {
                         state.winner = 'draw';
                     } else if (rightTotal <= 0) {
@@ -811,13 +1314,19 @@
                 const leftTotal = getTotalTroops('left');
                 const rightTotal = getTotalTroops('right');
                 const sec = state.elapsed.toFixed(1);
+                const formSummary =
+                    '<strong>使用陣形:</strong> ' +
+                    state.left.formation.name + ' VS ' + state.right.formation.name +
+                    '（' + state.matchup.label + '）<br>';
 
                 if (state.winner === 'draw') {
                     battleStatusEl.textContent = '引き分け！';
                     resultTitle.textContent = '引き分け！';
                     resultTitle.style.color = '#555';
+                    resultUpset.style.display = 'none';
                     resultAnnex.style.display = 'none';
                     resultStats.innerHTML =
+                        formSummary +
                         '両軍ともに全滅したため併合は発生しませんでした。<br>戦闘時間: ' + sec + ' 秒';
                 } else {
                     const winnerKey = state.winner;
@@ -834,6 +1343,15 @@
                     resultTitle.textContent = winnerFaction.name + ' の勝利！';
                     resultTitle.style.color = winnerKey === 'left' ? '#d32f2f' : '#1565c0';
 
+                    // 初期兵力が少なかった側が勝った場合は下克上バッジを表示
+                    if (winnerFaction.population < loserFaction.population) {
+                        const popRatio = (loserFaction.population / winnerFaction.population).toFixed(2);
+                        resultUpset.style.display = 'block';
+                        resultUpset.textContent = '下克上達成！ 兵力差 ' + popRatio + '倍 を「' + state[winnerKey].formation.name + '」で覆しました！';
+                    } else {
+                        resultUpset.style.display = 'none';
+                    }
+
                     resultAnnex.style.display = 'block';
                     if (annex.absorbedCount > 0) {
                         resultAnnex.innerHTML =
@@ -845,6 +1363,7 @@
                     }
 
                     resultStats.innerHTML =
+                        formSummary +
                         '<strong>戦闘残存兵力:</strong> ' + formatPopulation(remain) + '（生存率 ' + remainRate + '%）<br>' +
                         '<strong>撃破した敵兵力:</strong> ' + formatPopulation(loserFaction.population) + '<br>' +
                         '<strong>戦闘時間:</strong> ' + sec + ' 秒';
@@ -964,6 +1483,24 @@
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText(label, basePos.x, boxY + boxH / 2 + 1);
+
+                // 城の下に陣形バッジを描画（戦闘中または選択確定時）
+                if (state.phase !== 'setup' || sideKey === 'left' || chosenRightFormation !== 'random') {
+                    const fLabel = side.formation.name;
+                    ctx.font = 'bold 12px sans-serif';
+                    const fW = Math.max(66, ctx.measureText(fLabel).width + 16);
+                    const fX = basePos.x - fW / 2;
+                    const fY = basePos.y + half + 8;
+                    const isAdv = state.phase !== 'setup' && state.matchup.advantage === sideKey;
+
+                    ctx.fillStyle = isAdv ? 'rgba(255, 214, 0, 0.92)' : 'rgba(0, 0, 0, 0.68)';
+                    ctx.beginPath();
+                    ctx.roundRect(fX, fY, fW, 22, 5);
+                    ctx.fill();
+
+                    ctx.fillStyle = isAdv ? '#222' : '#fff';
+                    ctx.fillText(fLabel, basePos.x, fY + 11.5);
+                }
             }
 
             function drawUnits() {
@@ -973,12 +1510,13 @@
                     const size = 18 + hpRatio * 8;
                     const half = size / 2;
                     const sprite = u.side === 'left' ? sprites.leftUnit : sprites.rightUnit;
+                    const isAdv = state.phase === 'fighting' && state.matchup.advantage === u.side;
 
                     ctx.save();
-                    // 足元の影（トップダウン立体感）
-                    ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+                    // 足元の影（有利陣営はうっすら金色のオーラ）
+                    ctx.fillStyle = isAdv ? 'rgba(255, 215, 0, 0.35)' : 'rgba(0, 0, 0, 0.22)';
                     ctx.beginPath();
-                    ctx.ellipse(u.x, u.y + half - 1, half * 0.85, half * 0.4, 0, 0, Math.PI * 2);
+                    ctx.ellipse(u.x, u.y + half - 1, half * (isAdv ? 1.0 : 0.85), half * 0.45, 0, 0, Math.PI * 2);
                     ctx.fill();
 
                     if (sprite.complete && sprite.naturalWidth > 0) {
@@ -1041,9 +1579,8 @@
                 const rawDt = Math.min(0.05, (timestamp - lastTime) / 1000);
                 lastTime = timestamp;
 
-                if (!isPaused && !state.finished) {
+                if (!isPaused && state.phase === 'fighting' && !state.finished) {
                     const stepDt = rawDt * speedMultiplier;
-                    // 高速再生時も判定が飛ばないように細かくステップ分割
                     const steps = Math.max(1, Math.ceil(speedMultiplier));
                     const subDt = stepDt / steps;
                     for (let s = 0; s < steps; s++) {
@@ -1056,6 +1593,27 @@
                 requestAnimationFrame(gameLoop);
             }
 
+            // 陣形選択ボタンのイベント
+            leftFormationBtns.forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    chosenLeftFormation = this.dataset.formation;
+                    leftFormationBtns.forEach(b => b.classList.remove('selected-left'));
+                    this.classList.add('selected-left');
+                    updateSetupPreview();
+                });
+            });
+
+            rightFormationBtns.forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    chosenRightFormation = this.dataset.formation;
+                    rightFormationBtns.forEach(b => b.classList.remove('selected-right'));
+                    this.classList.add('selected-right');
+                    updateSetupPreview();
+                });
+            });
+
+            startFightBtn.addEventListener('click', startBattle);
+
             // コントロールボタン
             speedBtns.forEach(function(item) {
                 item.el.addEventListener('click', function() {
@@ -1066,18 +1624,18 @@
             });
 
             pauseBtn.addEventListener('click', function() {
-                if (state.finished) return;
+                if (state.phase !== 'fighting' || state.finished) return;
                 isPaused = !isPaused;
                 pauseBtn.textContent = isPaused ? '再開' : '一時停止';
                 pauseBtn.classList.toggle('active', isPaused);
                 battleStatusEl.textContent = isPaused ? '一時停止中' : '合戦中！';
             });
 
-            restartBtn.addEventListener('click', function() { initBattle(true); });
-            resultRematchBtn.addEventListener('click', function() { initBattle(true); });
+            restartBtn.addEventListener('click', function() { openSetup(true); });
+            resultRematchBtn.addEventListener('click', function() { openSetup(true); });
 
-            // 開始
-            initBattle(false);
+            // 開始：まず陣形選択画面を表示
+            openSetup(false);
             requestAnimationFrame(gameLoop);
         })();
     </script>
