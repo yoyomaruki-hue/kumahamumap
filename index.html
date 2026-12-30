@@ -873,6 +873,7 @@
     </div>
 
     <script src="prefectures.js"></script>
+    <script src="generals.js"></script>
     <script>
         // DOMが読み込まれたら実行
         document.addEventListener('DOMContentLoaded', function() {
@@ -986,10 +987,11 @@
                         const pref = getPrefectureByCode(candidatePlayerCode);
                         const adjCodes = getAdjacentPrefectureCodes(candidatePlayerCode);
                         const adjNames = adjCodes.map(c => getPrefectureByCode(c).name).join('・');
+                        const genNames = getGeneralsForPrefecture(candidatePlayerCode).map(g => g.name).join('・');
 
                         conquestPickSlot.innerHTML = '自国候補: ' + pref.name + '<span class="fighter-pop">初期兵力 ' + formatPopulation(pref.population) + '</span>';
                         conquestPickSlot.classList.add('filled-left');
-                        conquestPickAdj.textContent = '隣接する初戦候補: ' + adjNames;
+                        conquestPickAdj.textContent = '代表武将: ' + genNames + ' ／ 隣接する初戦候補: ' + adjNames;
                         startConquestBtn.disabled = false;
 
                         adjCodes.forEach(function(ac) {
@@ -1383,13 +1385,14 @@
 
                 prefecture.addEventListener('mouseenter', function() {
                     if (!pref) return;
+                    const genListText = getGeneralsForPrefecture(code).map(g => g.name).join('・');
 
                     if (currentMode === 'conquest') {
                         if (!conquestState) {
                             const adjNames = getAdjacentPrefectureCodes(code)
                                 .map(c => getPrefectureByCode(c).name)
                                 .join('・');
-                            hoverInfo.textContent = pref.name + ' ／ 初期兵力: ' + formatPopulation(pref.population) + ' ／ 隣接: ' + adjNames;
+                            hoverInfo.textContent = pref.name + ' ／ 兵力: ' + formatPopulation(pref.population) + ' ／ 武将: ' + genListText + ' ／ 隣接: ' + adjNames;
                             return;
                         }
                         const faction = getFactionInfo(code, conquestState.owners);
@@ -1400,17 +1403,17 @@
                         const prefix = isMine ? '【自国】' : canAttack ? '【侵攻可能】' : '【隣接外CPU】';
                         const detail = faction.ownerCode !== code ? '（' + faction.name + '領・' + faction.territoryCount + '地域）' :
                             faction.territoryCount > 1 ? '（' + faction.territoryCount + '地域支配）' : '';
-                        hoverInfo.textContent = prefix + ' ' + pref.name + detail + ' ／ 総兵力: ' + formatPopulation(faction.population);
+                        hoverInfo.textContent = prefix + ' ' + pref.name + detail + ' ／ 総兵力: ' + formatPopulation(faction.population) + ' ／ 武将: ' + genListText;
                         return;
                     }
 
                     const faction = getFactionInfo(code, ownersData);
                     if (faction.ownerCode !== code) {
-                        hoverInfo.textContent = pref.name + '（' + faction.name + 'に併合済・' + faction.territoryCount + '地域支配） ／ 勢力総兵力: ' + formatPopulation(faction.population);
+                        hoverInfo.textContent = pref.name + '（' + faction.name + 'に併合済・' + faction.territoryCount + '地域） ／ 総兵力: ' + formatPopulation(faction.population) + ' ／ 武将: ' + genListText;
                     } else if (faction.territoryCount > 1) {
-                        hoverInfo.textContent = pref.name + '（支配: ' + faction.territoryCount + '地域） ／ 総兵力: ' + formatPopulation(faction.population) + '（元人口 ' + formatPopulation(pref.population) + '）';
+                        hoverInfo.textContent = pref.name + '（支配: ' + faction.territoryCount + '地域） ／ 総兵力: ' + formatPopulation(faction.population) + ' ／ 武将: ' + genListText;
                     } else {
-                        hoverInfo.textContent = pref.name + ' ／ 兵力（人口）: ' + formatPopulation(pref.population) + '（約' + formatPopulationShort(pref.population) + '）';
+                        hoverInfo.textContent = pref.name + ' ／ 兵力: ' + formatPopulation(pref.population) + ' ／ 武将: ' + genListText;
                     }
                 });
 

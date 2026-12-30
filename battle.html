@@ -183,6 +183,32 @@
             font-variant-numeric: tabular-nums;
         }
 
+        .side-general-line {
+            font-size: 12px;
+            font-weight: bold;
+            color: #333;
+            margin-top: 2px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .side-info.right .side-general-line {
+            justify-content: flex-end;
+        }
+
+        .fav-bonus-badge {
+            display: inline-block;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            background-color: #fff8e1;
+            color: #e65100;
+            border: 1px solid #ffb300;
+        }
+
         .hp-bar-bg {
             width: 100%;
             height: 14px;
@@ -312,20 +338,20 @@
             display: flex;
         }
 
-        /* 陣形選択カード */
+        /* 陣形・大将選択カード */
         .setup-card {
             background-color: rgba(255, 255, 255, 0.97);
             border-radius: 14px;
-            padding: 18px 22px;
-            max-width: 780px;
+            padding: 14px 18px;
+            max-width: 820px;
             width: 100%;
             box-shadow: 0 10px 28px rgba(0,0,0,0.4);
             border: 3px solid #2E7D32;
         }
 
         .setup-title {
-            margin: 0 0 6px;
-            font-size: 21px;
+            margin: 0 0 5px;
+            font-size: 19px;
             font-weight: 900;
             text-align: center;
             color: #1b5e20;
@@ -333,26 +359,26 @@
 
         .triangle-guide {
             text-align: center;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: bold;
             color: #333;
             background-color: #fff8e1;
             border: 1px solid #ffd54f;
             border-radius: 8px;
-            padding: 6px 10px;
-            margin-bottom: 12px;
+            padding: 5px 10px;
+            margin-bottom: 10px;
         }
 
         .setup-columns {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 14px;
-            margin-bottom: 12px;
+            gap: 12px;
+            margin-bottom: 10px;
         }
 
         .setup-side-box {
             border-radius: 10px;
-            padding: 10px 12px;
+            padding: 9px 11px;
             border: 2px solid #ddd;
             background-color: #fafafa;
         }
@@ -368,9 +394,9 @@
         }
 
         .setup-side-title {
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 900;
-            margin: 0 0 8px;
+            margin: 0 0 6px;
             display: flex;
             justify-content: space-between;
             align-items: baseline;
@@ -386,20 +412,102 @@
             color: #555;
         }
 
+        .general-picker {
+            margin-bottom: 8px;
+            padding: 7px 9px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .general-picker-label {
+            display: block;
+            font-size: 11.5px;
+            font-weight: bold;
+            color: #444;
+            margin-bottom: 4px;
+        }
+
+        .general-select {
+            width: 100%;
+            padding: 5px 8px;
+            font-size: 13px;
+            font-weight: bold;
+            border: 1.5px solid #bbb;
+            border-radius: 6px;
+            background-color: #fff;
+            color: #222;
+        }
+
+        .general-card-mini {
+            margin-top: 5px;
+            font-size: 11.5px;
+            color: #444;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .general-stat-pills {
+            display: inline-flex;
+            gap: 4px;
+            font-weight: bold;
+        }
+
+        .stat-pill {
+            padding: 1px 6px;
+            border-radius: 4px;
+            background-color: #f0f0f0;
+            font-size: 11px;
+        }
+
+        .stat-pill.fav {
+            background-color: #fff8e1;
+            color: #e65100;
+            border: 1px solid #ffb300;
+        }
+
         .formation-options {
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 5px;
         }
 
         .formation-btn {
             text-align: left;
-            padding: 7px 10px;
+            padding: 6px 9px;
             border: 2px solid #ccc;
             border-radius: 8px;
             background-color: #fff;
             cursor: pointer;
             transition: all 0.15s;
+        }
+
+        .formation-btn-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #222;
+        }
+
+        .formation-fav-mark {
+            display: none;
+            padding: 1px 5px;
+            border-radius: 4px;
+            background-color: #ffca28;
+            color: #222;
+            font-size: 10.5px;
+            font-weight: 900;
+            margin-left: 4px;
+        }
+
+        .formation-btn.is-fav .formation-fav-mark {
+            display: inline-block;
         }
 
         .formation-btn:hover {
@@ -418,25 +526,17 @@
             box-shadow: 0 0 0 1px #1976d2;
         }
 
-        .formation-btn-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 14px;
-            font-weight: bold;
-            color: #222;
-        }
-
         .formation-btn-beats {
             font-size: 11px;
             font-weight: bold;
             color: #2e7d32;
+            white-space: nowrap;
         }
 
         .formation-btn-desc {
             font-size: 11px;
             color: #555;
-            margin-top: 2px;
+            margin-top: 1px;
         }
 
         .setup-footer {
@@ -595,7 +695,7 @@
             <button id="speed-2" class="ctrl-btn" type="button">2x</button>
             <button id="speed-4" class="ctrl-btn" type="button">4x</button>
             <button id="pause-btn" class="ctrl-btn" type="button">一時停止</button>
-            <button id="restart-btn" class="ctrl-btn" type="button">陣形を選び直す</button>
+            <button id="restart-btn" class="ctrl-btn" type="button">大将・陣形を選び直す</button>
         </div>
     </div>
 
@@ -613,13 +713,14 @@
                 <div class="hp-bar-bg">
                     <div class="hp-bar-fill left" id="left-bar"></div>
                 </div>
+                <div class="side-general-line" id="left-general-hud">大将: -</div>
                 <div class="side-sub" id="left-sub">出撃中: 0部隊 ／ 待機: 0人</div>
             </div>
 
             <div class="hud-center">
                 <div class="unit-scale-badge" id="unit-scale-badge">1部隊 = 10万人</div>
-                <div><span class="matchup-badge" id="matchup-badge">陣形選択中</span></div>
-                <div class="battle-status-text" id="battle-status">陣形を選択してください</div>
+                <div><span class="matchup-badge" id="matchup-badge">出陣準備中</span></div>
+                <div class="battle-status-text" id="battle-status">大将と陣形を選択してください</div>
             </div>
 
             <div class="side-info right">
@@ -634,6 +735,7 @@
                 <div class="hp-bar-bg">
                     <div class="hp-bar-fill right" id="right-bar"></div>
                 </div>
+                <div class="side-general-line" id="right-general-hud">大将: -</div>
                 <div class="side-sub" id="right-sub">出撃中: 0部隊 ／ 待機: 0人</div>
             </div>
         </div>
@@ -646,12 +748,12 @@
     <div class="battlefield-wrap">
         <canvas id="battle-canvas" width="1000" height="520"></canvas>
 
-        <!-- 開戦前：陣形選択オーバーレイ -->
+        <!-- 開戦前：大将＆陣形選択オーバーレイ -->
         <div id="setup-overlay" class="overlay visible">
             <div class="setup-card">
-                <h2 class="setup-title">陣形を選んで開戦！</h2>
+                <h2 class="setup-title">大将と陣形を選んで出陣！</h2>
                 <div class="triangle-guide">
-                    相性三すくみ： 鋒矢（突撃） ＞ 鶴翼（包囲） ＞ 魚鱗（防御） ＞ 鋒矢（突撃）　※相性有利で戦力約3倍・少ない側でも逆転可能！
+                    相性： 鋒矢（突撃） ＞ 鶴翼（包囲） ＞ 魚鱗（防御） ＞ 鋒矢　／　大将の得意陣形で攻防 +15% ボーナス！
                 </div>
                 <div class="setup-columns">
                     <div class="setup-side-box left">
@@ -659,18 +761,23 @@
                             <span id="setup-left-name">左陣営</span>
                             <span id="setup-left-pop" class="setup-side-pop">0人</span>
                         </div>
+                        <div class="general-picker">
+                            <label class="general-picker-label" for="left-general-select">出陣する大将を選択</label>
+                            <select id="left-general-select" class="general-select"></select>
+                            <div id="left-general-mini" class="general-card-mini"></div>
+                        </div>
                         <div class="formation-options" id="left-formation-options">
                             <button type="button" class="formation-btn selected-left" data-formation="hoko">
-                                <div class="formation-btn-head"><span>鋒矢の陣（中央突撃）</span><span class="formation-btn-beats">鶴翼に強い</span></div>
-                                <div class="formation-btn-desc">中央に鋭く集中して高速突破。魚鱗には受け止められやすい。</div>
+                                <div class="formation-btn-head"><span>鋒矢の陣（中央突撃）<span class="formation-fav-mark">★得意</span></span><span class="formation-btn-beats">鶴翼に強い</span></div>
+                                <div class="formation-btn-desc">中央に鋭く集中して高速突破。</div>
                             </button>
                             <button type="button" class="formation-btn" data-formation="kakuyoku">
-                                <div class="formation-btn-head"><span>鶴翼の陣（両翼包囲）</span><span class="formation-btn-beats">魚鱗に強い</span></div>
-                                <div class="formation-btn-desc">上下から大きく包み込んで挟撃。鋒矢の中央突破に弱い。</div>
+                                <div class="formation-btn-head"><span>鶴翼の陣（両翼包囲）<span class="formation-fav-mark">★得意</span></span><span class="formation-btn-beats">魚鱗に強い</span></div>
+                                <div class="formation-btn-desc">上下から大きく包み込んで挟撃。</div>
                             </button>
                             <button type="button" class="formation-btn" data-formation="gyorin">
-                                <div class="formation-btn-head"><span>魚鱗の陣（密集堅守）</span><span class="formation-btn-beats">鋒矢に強い</span></div>
-                                <div class="formation-btn-desc">ぶ厚い密集陣で突撃を粉砕。鶴翼の包囲攻撃に弱い。</div>
+                                <div class="formation-btn-head"><span>魚鱗の陣（密集堅守）<span class="formation-fav-mark">★得意</span></span><span class="formation-btn-beats">鋒矢に強い</span></div>
+                                <div class="formation-btn-desc">ぶ厚い密集陣で突撃を粉砕。</div>
                             </button>
                         </div>
                     </div>
@@ -680,21 +787,26 @@
                             <span id="setup-right-name">右陣営</span>
                             <span id="setup-right-pop" class="setup-side-pop">0人</span>
                         </div>
+                        <div class="general-picker">
+                            <label id="right-general-label" class="general-picker-label" for="right-general-select">相手の大将を選択</label>
+                            <select id="right-general-select" class="general-select"></select>
+                            <div id="right-general-mini" class="general-card-mini"></div>
+                        </div>
                         <div class="formation-options" id="right-formation-options">
                             <button type="button" class="formation-btn selected-right" data-formation="random">
                                 <div class="formation-btn-head"><span>おまかせ（開戦まで秘密）</span><span class="formation-btn-beats">読み合い</span></div>
-                                <div class="formation-btn-desc">開戦と同時に相手が3陣形からランダムに布陣します。</div>
+                                <div class="formation-btn-desc">開戦と同時に相手が3陣形から布陣します。</div>
                             </button>
                             <button type="button" class="formation-btn" data-formation="hoko">
-                                <div class="formation-btn-head"><span>鋒矢の陣（中央突撃）</span><span class="formation-btn-beats">鶴翼に強い</span></div>
+                                <div class="formation-btn-head"><span>鋒矢の陣（中央突撃）<span class="formation-fav-mark">★得意</span></span><span class="formation-btn-beats">鶴翼に強い</span></div>
                                 <div class="formation-btn-desc">中央に鋭く集中して高速突破。</div>
                             </button>
                             <button type="button" class="formation-btn" data-formation="kakuyoku">
-                                <div class="formation-btn-head"><span>鶴翼の陣（両翼包囲）</span><span class="formation-btn-beats">魚鱗に強い</span></div>
+                                <div class="formation-btn-head"><span>鶴翼の陣（両翼包囲）<span class="formation-fav-mark">★得意</span></span><span class="formation-btn-beats">魚鱗に強い</span></div>
                                 <div class="formation-btn-desc">上下から大きく包み込んで挟撃。</div>
                             </button>
                             <button type="button" class="formation-btn" data-formation="gyorin">
-                                <div class="formation-btn-head"><span>魚鱗の陣（密集堅守）</span><span class="formation-btn-beats">鋒矢に強い</span></div>
+                                <div class="formation-btn-head"><span>魚鱗の陣（密集堅守）<span class="formation-fav-mark">★得意</span></span><span class="formation-btn-beats">鋒矢に強い</span></div>
                                 <div class="formation-btn-desc">ぶ厚い密集陣で突撃を粉砕。</div>
                             </button>
                         </div>
@@ -702,7 +814,7 @@
                 </div>
                 <div class="setup-footer">
                     <div id="matchup-preview" class="matchup-preview">相手の陣形は開戦時に判明します！</div>
-                    <button id="start-fight-btn" type="button">開戦する！</button>
+                    <button id="start-fight-btn" type="button">出陣する！</button>
                 </div>
             </div>
         </div>
@@ -724,6 +836,7 @@
     </div>
 
     <script src="prefectures.js"></script>
+    <script src="generals.js"></script>
     <script>
         (function() {
             const CANVAS_W = 1000;
@@ -797,6 +910,8 @@
             const rightNameEl = document.getElementById('right-name');
             const leftFormationTagEl = document.getElementById('left-formation-tag');
             const rightFormationTagEl = document.getElementById('right-formation-tag');
+            const leftGeneralHudEl = document.getElementById('left-general-hud');
+            const rightGeneralHudEl = document.getElementById('right-general-hud');
             const leftTroopsEl = document.getElementById('left-troops');
             const rightTroopsEl = document.getElementById('right-troops');
             const leftSubEl = document.getElementById('left-sub');
@@ -814,6 +929,11 @@
             const setupRightNameEl = document.getElementById('setup-right-name');
             const setupLeftPopEl = document.getElementById('setup-left-pop');
             const setupRightPopEl = document.getElementById('setup-right-pop');
+            const leftGeneralSelect = document.getElementById('left-general-select');
+            const rightGeneralSelect = document.getElementById('right-general-select');
+            const rightGeneralLabel = document.getElementById('right-general-label');
+            const leftGeneralMiniEl = document.getElementById('left-general-mini');
+            const rightGeneralMiniEl = document.getElementById('right-general-mini');
             const leftFormationBtns = document.querySelectorAll('#left-formation-options .formation-btn');
             const rightFormationBtns = document.querySelectorAll('#right-formation-options .formation-btn');
             const matchupPreviewEl = document.getElementById('matchup-preview');
@@ -847,6 +967,38 @@
             setupRightPopEl.textContent = '兵力 ' + formatPopulation(rightFaction.population);
             unitScaleBadgeEl.textContent = '1部隊 = ' + formatPopulationShort(unitScale);
 
+            // 陣営ごとの出陣可能な武将リスト（併合済み都道府県の武将も選択可能）
+            const leftGenerals = getGeneralsForFaction(leftFaction.ownerCode, initialOwnersSnapshot);
+            const rightGenerals = getGeneralsForFaction(rightFaction.ownerCode, initialOwnersSnapshot);
+
+            // CPUが天下統一モードで選出する敵大将（勢力内からランダム選出）
+            const cpuSelectedGeneral = rightGenerals[Math.floor(Math.random() * rightGenerals.length)] || rightGenerals[0];
+
+            // プルダウン生成
+            leftGenerals.forEach(function(g) {
+                const opt = document.createElement('option');
+                opt.value = g.id;
+                opt.textContent = g.name + '（' + g.prefName + '・' + g.title + '｜武' + g.atk + '/統' + g.def + '｜得意:' + getFormation(g.favFormation).shortName + '）';
+                leftGeneralSelect.appendChild(opt);
+            });
+
+            if (isConquestMode) {
+                rightGeneralLabel.textContent = '敵CPUの出陣大将';
+                rightGeneralSelect.style.display = 'none';
+            } else {
+                const randOpt = document.createElement('option');
+                randOpt.value = 'random';
+                randOpt.textContent = 'おまかせ（ランダム選出）';
+                rightGeneralSelect.appendChild(randOpt);
+                rightGenerals.forEach(function(g) {
+                    const opt = document.createElement('option');
+                    opt.value = g.id;
+                    opt.textContent = g.name + '（' + g.prefName + '・' + g.title + '｜武' + g.atk + '/統' + g.def + '｜得意:' + getFormation(g.favFormation).shortName + '）';
+                    rightGeneralSelect.appendChild(opt);
+                });
+                rightGeneralSelect.value = rightGenerals[0] ? rightGenerals[0].id : 'random';
+            }
+
             // 天下統一モードでは右陣営（CPU）の陣形は秘密（おまかせ固定）
             if (isConquestMode) {
                 rightFormationBtns.forEach(function(btn) {
@@ -854,7 +1006,7 @@
                         btn.style.display = 'none';
                     } else {
                         btn.querySelector('.formation-btn-head span:first-child').textContent = 'CPUが自動で布陣（開戦まで秘密）';
-                        btn.querySelector('.formation-btn-desc').textContent = 'コンピューターが3つの陣形から選んで迎え撃ちます。相性を読んで自国の陣形を決めましょう！';
+                        btn.querySelector('.formation-btn-desc').textContent = '敵大将の得意陣形をヒントに相性を読んで出陣しましょう！';
                     }
                 });
             }
@@ -869,9 +1021,18 @@
             sprites.leftUnit.src = 'image/unit1.png';
             sprites.rightUnit.src = 'image/unit2.png';
 
-            // 選択中の陣形設定
-            let chosenLeftFormation = 'hoko';
+            // 選択中の大将・陣形設定（初期は筆頭大将とその得意陣形を選択）
+            let chosenLeftGeneralId = leftGenerals[0] ? leftGenerals[0].id : null;
+            let chosenRightGeneralId = isConquestMode
+                ? (cpuSelectedGeneral ? cpuSelectedGeneral.id : null)
+                : (rightGenerals[0] ? rightGenerals[0].id : 'random');
+            let chosenLeftFormation = leftGenerals[0] ? leftGenerals[0].favFormation : 'hoko';
             let chosenRightFormation = 'random';
+
+            // 左陣形ボタンの初期選択状態を筆頭大将の得意陣形に合わせる
+            leftFormationBtns.forEach(function(b) {
+                b.classList.toggle('selected-left', b.dataset.formation === chosenLeftFormation);
+            });
 
             // バトル状態
             let state = null;
@@ -950,14 +1111,18 @@
                 };
             }
 
-            function createInitialState(leftFormId, rightFormId, phase) {
+            function createInitialState(leftFormId, rightFormId, leftGen, rightGen, phase) {
                 const matchup = getFormationMatchup(leftFormId, rightFormId);
+                const leftGenMod = getGeneralModifiers(leftGen, leftFormId);
+                const rightGenMod = getGeneralModifiers(rightGen, rightFormId);
                 return {
                     phase: phase, // 'setup' | 'fighting' | 'finished'
                     matchup: matchup,
                     left: {
                         pref: leftPref,
                         faction: leftFaction,
+                        general: leftGen,
+                        genMod: leftGenMod,
                         formationId: leftFormId,
                         formation: getFormation(leftFormId),
                         color: leftColor,
@@ -969,6 +1134,8 @@
                     right: {
                         pref: rightPref,
                         faction: rightFaction,
+                        general: rightGen,
+                        genMod: rightGenMod,
                         formationId: rightFormId,
                         formation: getFormation(rightFormId),
                         color: rightColor,
@@ -985,21 +1152,24 @@
                 };
             }
 
-            function spawnUnit(sideKey, presetPos) {
+            function spawnUnit(sideKey, presetPos, isGeneralUnit) {
                 const side = state[sideKey];
                 if (side.reserve <= 0) return false;
 
                 const countOnField = state.units.filter(u => u.side === sideKey).length;
                 if (countOnField >= MAX_FIELD_UNITS_PER_SIDE) return false;
 
-                const troops = Math.min(unitScale, side.reserve);
+                const desiredTroops = isGeneralUnit ? Math.round(unitScale * 2.2) : unitScale;
+                const troops = Math.min(desiredTroops, side.reserve);
                 side.reserve -= troops;
 
                 const pos = presetPos || getSpawnPosition(side.formationId, sideKey);
-                const baseSpeed = 60 + Math.random() * 16;
+                const baseSpeed = (isGeneralUnit ? 58 : 60) + Math.random() * 14;
 
                 state.units.push({
                     side: sideKey,
+                    isGeneral: !!isGeneralUnit,
+                    generalName: isGeneralUnit && side.general ? side.general.name : '',
                     formationId: side.formationId,
                     flank: pos.flank || 0,
                     x: pos.x,
@@ -1015,10 +1185,12 @@
 
             function deployVanguard(sideKey) {
                 const side = state[sideKey];
-                const maxUnits = Math.min(12, Math.ceil(side.reserve / unitScale));
+                const maxUnits = Math.min(12, Math.max(1, Math.ceil(side.reserve / unitScale)));
+                // 先頭（index 0）を大将の旗本ユニットとして出陣！
                 for (let i = 0; i < maxUnits; i++) {
+                    if (side.reserve <= 0) break;
                     const pos = getFormationPosition(side.formationId, sideKey, i, maxUnits);
-                    spawnUnit(sideKey, pos);
+                    spawnUnit(sideKey, pos, i === 0);
                 }
             }
 
@@ -1078,16 +1250,70 @@
                 return Math.max(0, Math.round(total));
             }
 
-            // 陣形選択画面のプレビュー更新
+            function renderGeneralMiniCard(el, general, isSecretRandom) {
+                if (isSecretRandom || !general) {
+                    el.innerHTML = '<span>開戦時に相手勢力の武将からランダム選出されます</span>';
+                    return;
+                }
+                const favName = getFormation(general.favFormation).name;
+                el.innerHTML =
+                    '<span><strong>' + general.name + '</strong>（' + general.title + '）</span>' +
+                    '<span class="general-stat-pills">' +
+                    '<span class="stat-pill">武' + general.atk + '</span>' +
+                    '<span class="stat-pill">統' + general.def + '</span>' +
+                    '<span class="stat-pill fav">得意:' + favName + '</span>' +
+                    '</span>';
+            }
+
+            function updateGeneralHUD() {
+                ['left', 'right'].forEach(function(sideKey) {
+                    const side = state[sideKey];
+                    const el = sideKey === 'left' ? leftGeneralHudEl : rightGeneralHudEl;
+                    if (!side.general) {
+                        el.textContent = '大将: おまかせ（開戦時に判明）';
+                        return;
+                    }
+                    const favHtml = (state.phase !== 'setup' && side.genMod.isFavMatch)
+                        ? '<span class="fav-bonus-badge">★得意陣形発動</span>'
+                        : '';
+                    el.innerHTML =
+                        '<span>大将: ' + side.general.name + '（' + side.general.title + '｜武' + side.general.atk + '/統' + side.general.def + '）</span>' +
+                        favHtml;
+                });
+            }
+
+            // 大将＆陣形選択画面のプレビュー更新
             function updateSetupPreview() {
+                const leftGen = getGeneralById(chosenLeftGeneralId) || leftGenerals[0];
+                const rightGen = isConquestMode
+                    ? cpuSelectedGeneral
+                    : (chosenRightGeneralId === 'random' ? null : (getGeneralById(chosenRightGeneralId) || rightGenerals[0]));
+
+                renderGeneralMiniCard(leftGeneralMiniEl, leftGen, false);
+                renderGeneralMiniCard(rightGeneralMiniEl, rightGen, !isConquestMode && chosenRightGeneralId === 'random');
+
+                // 得意陣形ボタンに★マークを付与
+                leftFormationBtns.forEach(function(btn) {
+                    btn.classList.toggle('is-fav', !!(leftGen && btn.dataset.formation === leftGen.favFormation));
+                });
+                rightFormationBtns.forEach(function(btn) {
+                    btn.classList.toggle('is-fav', !!(rightGen && btn.dataset.formation === rightGen.favFormation));
+                });
+
                 const leftF = getFormation(chosenLeftFormation);
                 leftFormationTagEl.textContent = leftF.name;
 
+                const leftFavText = leftGen && leftGen.favFormation === chosenLeftFormation
+                    ? '【★' + leftGen.name + 'の得意陣形ボーナス発動！】'
+                    : '';
+
                 if (chosenRightFormation === 'random') {
                     rightFormationTagEl.textContent = 'おまかせ（秘密）';
-                    matchupBadgeEl.textContent = '陣形選択中';
+                    matchupBadgeEl.textContent = '出陣準備中';
                     matchupBadgeEl.className = 'matchup-badge';
-                    matchupPreviewEl.textContent = '相手の陣形は開戦と同時に判明します！（三すくみ読み合い）';
+                    matchupPreviewEl.textContent = isConquestMode && rightGen
+                        ? '敵大将 ' + rightGen.name + ' の得意陣形は「' + getFormation(rightGen.favFormation).shortName + '」！ ' + leftFavText
+                        : '相手の陣形は開戦時に判明します！ ' + leftFavText;
                 } else {
                     const rightF = getFormation(chosenRightFormation);
                     const m = getFormationMatchup(chosenLeftFormation, chosenRightFormation);
@@ -1097,21 +1323,22 @@
                         (m.advantage === 'left' ? ' adv-left' : m.advantage === 'right' ? ' adv-right' : '');
 
                     if (m.advantage === 'left') {
-                        matchupPreviewEl.textContent = '相性予報：' + leftFaction.name + ' が有利！（' + leftF.shortName + ' ＞ ' + rightF.shortName + '）';
+                        matchupPreviewEl.textContent = '相性予報：' + leftFaction.name + ' が有利！（' + leftF.shortName + ' ＞ ' + rightF.shortName + '） ' + leftFavText;
                     } else if (m.advantage === 'right') {
-                        matchupPreviewEl.textContent = '相性予報：' + rightFaction.name + ' が有利！（' + rightF.shortName + ' ＞ ' + leftF.shortName + '）';
+                        matchupPreviewEl.textContent = '相性予報：' + rightFaction.name + ' が有利！（' + rightF.shortName + ' ＞ ' + leftF.shortName + '） ' + leftFavText;
                     } else {
-                        matchupPreviewEl.textContent = '相性予報：互角（同じ陣形同士のガチンコ勝負）';
+                        matchupPreviewEl.textContent = '相性予報：互角 ' + leftFavText;
                     }
                 }
 
                 // 背景キャンバス上に陣形プレビューを配置
                 const previewRightForm = chosenRightFormation === 'random' ? 'gyorin' : chosenRightFormation;
-                state = createInitialState(chosenLeftFormation, previewRightForm, 'setup');
+                state = createInitialState(chosenLeftFormation, previewRightForm, leftGen, rightGen, 'setup');
                 deployVanguard('left');
                 if (chosenRightFormation !== 'random') {
                     deployVanguard('right');
                 }
+                updateGeneralHUD();
                 updateHUD();
             }
 
@@ -1129,17 +1356,30 @@
                 pauseBtn.classList.remove('active');
                 resultOverlay.classList.remove('visible');
                 setupOverlay.classList.add('visible');
-                battleStatusEl.textContent = '陣形を選択してください';
+                battleStatusEl.textContent = '大将と陣形を選択してください';
                 updateSetupPreview();
             }
 
             function startBattle() {
-                const finalLeftForm = chosenLeftFormation;
-                const finalRightForm = chosenRightFormation === 'random'
-                    ? getRandomFormationId()
-                    : chosenRightFormation;
+                const finalLeftGen = getGeneralById(chosenLeftGeneralId) || leftGenerals[0];
+                const finalRightGen = isConquestMode
+                    ? cpuSelectedGeneral
+                    : (chosenRightGeneralId === 'random'
+                        ? rightGenerals[Math.floor(Math.random() * rightGenerals.length)]
+                        : (getGeneralById(chosenRightGeneralId) || rightGenerals[0]));
 
-                state = createInitialState(finalLeftForm, finalRightForm, 'fighting');
+                const finalLeftForm = chosenLeftFormation;
+                let finalRightForm = chosenRightFormation;
+                if (finalRightForm === 'random') {
+                    // CPU/おまかせは50%で大将の得意陣形、残り50%で他陣形を選んで心理戦を演出
+                    if (finalRightGen && Math.random() < 0.5) {
+                        finalRightForm = finalRightGen.favFormation;
+                    } else {
+                        finalRightForm = getRandomFormationId();
+                    }
+                }
+
+                state = createInitialState(finalLeftForm, finalRightForm, finalLeftGen, finalRightGen, 'fighting');
                 isPaused = false;
                 pauseBtn.textContent = '一時停止';
                 pauseBtn.classList.remove('active');
@@ -1153,9 +1393,10 @@
                     (state.matchup.advantage === 'left' ? ' adv-left' : state.matchup.advantage === 'right' ? ' adv-right' : '');
                 battleStatusEl.textContent = '合戦中！';
 
-                // 両軍の先鋒隊をそれぞれの陣形で布陣
+                // 両軍の先鋒隊（先頭は大将ユニット）をそれぞれの陣形で布陣
                 deployVanguard('left');
                 deployVanguard('right');
+                updateGeneralHUD();
                 updateHUD();
             }
 
@@ -1202,8 +1443,12 @@
                     const enemyBase = u.side === 'left' ? BASE_RIGHT : BASE_LEFT;
                     const enemySideKey = u.side === 'left' ? 'right' : 'left';
 
-                    const atkMult = u.side === 'left' ? state.matchup.leftAtk : state.matchup.rightAtk;
-                    const enemyDefMult = enemySideKey === 'left' ? state.matchup.leftDef : state.matchup.rightDef;
+                    const baseAtkMult = u.side === 'left' ? state.matchup.leftAtk : state.matchup.rightAtk;
+                    const baseEnemyDefMult = enemySideKey === 'left' ? state.matchup.leftDef : state.matchup.rightDef;
+                    const genAtkMult = state[u.side].genMod.atkMult * (u.isGeneral ? 1.25 : 1.0);
+                    const genEnemyDefMult = state[enemySideKey].genMod.defMult;
+                    const atkMult = baseAtkMult * genAtkMult;
+                    const enemyDefMult = baseEnemyDefMult * genEnemyDefMult;
                     const isAdvantaged = state.matchup.advantage === u.side;
 
                     // 最寄りの敵ユニットを探す
@@ -1367,9 +1612,14 @@
                 const leftTotal = getTotalTroops('left');
                 const rightTotal = getTotalTroops('right');
                 const sec = state.elapsed.toFixed(1);
+                const leftGenLabel = state.left.general ? state.left.general.name + '（' + state.left.general.title + '）' : 'なし';
+                const rightGenLabel = state.right.general ? state.right.general.name + '（' + state.right.general.title + '）' : 'なし';
                 const formSummary =
+                    '<strong>出陣大将:</strong> ' + leftGenLabel + ' VS ' + rightGenLabel + '<br>' +
                     '<strong>使用陣形:</strong> ' +
-                    state.left.formation.name + ' VS ' + state.right.formation.name +
+                    state.left.formation.name + (state.left.genMod.isFavMatch ? '★' : '') +
+                    ' VS ' +
+                    state.right.formation.name + (state.right.genMod.isFavMatch ? '★' : '') +
                     '（' + state.matchup.label + '）<br>';
 
                 resultCpuNews.style.display = 'none';
@@ -1402,10 +1652,12 @@
                         const upsetMark = winnerFaction.population < loserFaction.population ? '【下克上】' : '';
 
                         if (winnerKey === 'left') {
+                            const leftGenShort = state.left.general ? state.left.general.name + '・' : '';
+                            const rightGenShort = state.right.general ? state.right.general.name + '・' : '';
                             nextState.logs.unshift(
                                 '第' + nextState.turn + 'ターン [自国] ' + upsetMark +
-                                winnerFaction.name + '（' + state.left.formation.shortName + '）が ' +
-                                loserFaction.name + '（' + state.right.formation.shortName + '）を撃破し併合！（総兵力 ' +
+                                winnerFaction.name + '（' + leftGenShort + state.left.formation.shortName + '）が ' +
+                                loserFaction.name + '（' + rightGenShort + state.right.formation.shortName + '）を撃破し併合！（総兵力 ' +
                                 formatPopulationShort(annex.afterPopulation) + '・' + annex.totalTerritories + '地域）'
                             );
                             const remaining = getActiveFactionCodes(nextState.owners);
@@ -1611,20 +1863,35 @@
             }
 
             function drawUnits() {
-                for (let i = 0; i < state.units.length; i++) {
-                    const u = state.units[i];
+                // 通常部隊を描画してから、大将ユニットを最前面に描画
+                const ordered = state.units.slice().sort(function(a, b) {
+                    return (a.isGeneral ? 1 : 0) - (b.isGeneral ? 1 : 0);
+                });
+
+                for (let i = 0; i < ordered.length; i++) {
+                    const u = ordered[i];
                     const hpRatio = Math.max(0.25, Math.min(1, u.hp / u.maxHp));
-                    const size = 18 + hpRatio * 8;
+                    const size = u.isGeneral ? (28 + hpRatio * 8) : (18 + hpRatio * 8);
                     const half = size / 2;
                     const sprite = u.side === 'left' ? sprites.leftUnit : sprites.rightUnit;
                     const isAdv = state.phase === 'fighting' && state.matchup.advantage === u.side;
 
                     ctx.save();
-                    // 足元の影（有利陣営はうっすら金色のオーラ）
-                    ctx.fillStyle = isAdv ? 'rgba(255, 215, 0, 0.35)' : 'rgba(0, 0, 0, 0.22)';
+                    // 足元の影（大将ユニットまたは有利陣営は金色オーラ）
+                    ctx.fillStyle = u.isGeneral
+                        ? 'rgba(255, 215, 0, 0.55)'
+                        : (isAdv ? 'rgba(255, 215, 0, 0.35)' : 'rgba(0, 0, 0, 0.22)');
                     ctx.beginPath();
-                    ctx.ellipse(u.x, u.y + half - 1, half * (isAdv ? 1.0 : 0.85), half * 0.45, 0, 0, Math.PI * 2);
+                    ctx.ellipse(u.x, u.y + half - 1, half * (u.isGeneral ? 1.15 : isAdv ? 1.0 : 0.85), half * 0.48, 0, 0, Math.PI * 2);
                     ctx.fill();
+
+                    if (u.isGeneral) {
+                        ctx.strokeStyle = '#ffd600';
+                        ctx.lineWidth = 2.5;
+                        ctx.beginPath();
+                        ctx.arc(u.x, u.y, half + 4, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
 
                     if (sprite.complete && sprite.naturalWidth > 0) {
                         ctx.drawImage(sprite, u.x - half, u.y - half, size, size);
@@ -1640,13 +1907,34 @@
                     }
 
                     // ダメージを受けている部隊は小さなHPバーを表示
-                    if (u.hp < u.maxHp) {
-                        const bw = 20;
-                        const bh = 3;
-                        ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
-                        ctx.fillRect(u.x - bw / 2, u.y - half - 6, bw, bh);
-                        ctx.fillStyle = u.side === 'left' ? '#ff8a80' : '#82b1ff';
-                        ctx.fillRect(u.x - bw / 2, u.y - half - 6, bw * Math.max(0, u.hp / u.maxHp), bh);
+                    if (u.hp < u.maxHp || u.isGeneral) {
+                        const bw = u.isGeneral ? 32 : 20;
+                        const bh = u.isGeneral ? 4 : 3;
+                        ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+                        ctx.fillRect(u.x - bw / 2, u.y - half - 8, bw, bh);
+                        ctx.fillStyle = u.isGeneral ? '#ffd600' : (u.side === 'left' ? '#ff8a80' : '#82b1ff');
+                        ctx.fillRect(u.x - bw / 2, u.y - half - 8, bw * Math.max(0, u.hp / u.maxHp), bh);
+                    }
+
+                    // 大将ユニットの頭上に名札プレートを表示
+                    if (u.isGeneral && u.generalName) {
+                        const tag = '大将 ' + u.generalName;
+                        ctx.font = 'bold 11px sans-serif';
+                        const tw = ctx.measureText(tag).width + 10;
+                        const th = 16;
+                        const tx = u.x - tw / 2;
+                        const ty = u.y - half - 27;
+                        ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+                        ctx.strokeStyle = '#ffd600';
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.roundRect(tx, ty, tw, th, 4);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.fillStyle = '#fff';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(tag, u.x, ty + th / 2 + 0.5);
                     }
                     ctx.restore();
                 }
@@ -1699,6 +1987,17 @@
                 render();
                 requestAnimationFrame(gameLoop);
             }
+
+            // 大将選択プルダウンのイベント
+            leftGeneralSelect.addEventListener('change', function() {
+                chosenLeftGeneralId = this.value;
+                updateSetupPreview();
+            });
+
+            rightGeneralSelect.addEventListener('change', function() {
+                chosenRightGeneralId = this.value;
+                updateSetupPreview();
+            });
 
             // 陣形選択ボタンのイベント
             leftFormationBtns.forEach(function(btn) {
